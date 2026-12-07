@@ -1,0 +1,19 @@
+# Godot imports, local state, and C# build outputs
+.godot/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+
+# Exports and local-only content
+builds/
+exports/
+local-content/
+.env
+.env.*
+!.env.example
+
+# Operating-system files
+Thumbs.db
+.DS_Store

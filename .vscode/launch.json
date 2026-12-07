@@ -1,0 +1,15 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Godot .NET: play",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "Build game",
+      "program": "${env:GODOT4}",
+      "args": ["--path", "${workspaceFolder}\\game"],
+      "cwd": "${workspaceFolder}\\game",
+      "stopAtEntry": false
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build game",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}\\game\\OpenVTBattalion.csproj", "--nologo"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Validate scaffold",
+      "type": "shell",
+      "command": "& '${workspaceFolder}\\scripts\\Validate-Scaffold.ps1'",
+      "problemMatcher": []
+    }
+  ]
+}
