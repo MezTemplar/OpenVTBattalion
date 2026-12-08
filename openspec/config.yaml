@@ -1,0 +1,26 @@
+schema: spec-driven
+
+context: |
+  OpenVTBattalion is a new Windows-first Godot .NET / C# vehicle simulation project.
+  Baseline: Godot 4.7.2, Godot.NET.Sdk 4.7.2, net8.0.
+  A local movement experiment exists. Preset B gear-torque handling is provisionally accepted. Joystick verification is deferred. LAN is not implemented.
+  MVP: two-player host-authoritative LAN driving sandbox with keyboard/mouse,
+  gamepad, and Steel Battalion adapter input; prioritize weighty, predictable handling.
+  Keep simulation, input adapters, networking, and presentation separated.
+  Human playtests determine handling quality; automated tests verify behavior, not fun.
+  Independent LEDs and Xbox interoperability are deferred research tracks.
+  Original content only; project code and associated documentation use MIT.
+  Artwork/audio licensing remains undecided; review third-party licenses separately.
+  Read docs/MVP-PLAN.md and docs/GETTING-STARTED.md for scope and workflow.
+
+rules:
+  proposal:
+    - State non-goals and the uncertainty this change resolves.
+  specs:
+    - Use observable scenarios and distinguish automated checks from manual playtests.
+    - Label provisional tuning values; do not invent approved handling constants.
+  design:
+    - Describe impacts on simulation, input, networking, and presentation when relevant.
+  tasks:
+    - Include focused validation and documentation updates.
+    - Leave hardware and playtest tasks unchecked until actually performed.
