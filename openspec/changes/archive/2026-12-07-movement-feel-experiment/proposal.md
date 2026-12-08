@@ -37,3 +37,5 @@ LAN networking, selectable VT models or torque-rating formulas, fuel/load/durabi
 ## Exit evidence
 
 Focused tests pass and the designer completes a documented start/stop/turn exercise with keyboard and gamepad. A selected provisional preset is justified by observations rather than declared successful by an AI agent.
+
+Final review on 2026-12-07 accepted Preset B on keyboard/gamepad, including a supplied 100 km/h gamepad stop over 64.720 m longitudinal displacement. The initial A/B comparison remains historical; the designer dropped further Preset A comparison after torque retuning and deferred joystick verification. Neither deferred item is claimed as tested or approved. See [design](design.md) for the evidence and limitations.

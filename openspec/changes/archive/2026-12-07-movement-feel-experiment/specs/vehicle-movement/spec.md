@@ -17,7 +17,7 @@ The movement experiment SHALL accept logical accelerator, brake, steering, and s
 #### Scenario: Provisional joystick driving controls
 
 - **WHEN** the joystick adapter is active with its axis ranges and button mapping verified
-- **THEN** the low end of Z requests acceleration, the high end requests braking, a centered dead zone requests neither, X requests steering, Joy5 requests shifting down, and Joy6 requests shifting up
+- **THEN** the low end of Z requests acceleration, the high end requests braking, a centered dead zone requests neither, X requests steering
 
 #### Scenario: Standard-gamepad driving controls
 
@@ -118,6 +118,11 @@ The movement experiment SHALL provide a simple original test area, visible speed
 
 - **WHEN** the designer performs the documented marker-1-to-marker-2 exercise at up to 35 km/h, launching in first gear and shifting while moving, including braking, a stationary 180-degree turn, a short reverse segment, and a moving-steering return, with both presets using keyboard and gamepad
 - **THEN** the results identify the tested build, controls, and presets, record acceleration time, stopping distance, turning overshoot, corrective inputs, and weight/predictability observations, and state whether a provisional preset is approved without claiming unmeasured handling thresholds
+
+#### Scenario: Final acceptance after torque-curve retuning
+
+- **WHEN** the designer accepts Preset B after keyboard/gamepad evaluation of the revised torque curves and explicitly drops further Preset A comparison
+- **THEN** the final review records that approval, retains the initial comparison as historical evidence, and distinguishes measured observations from unrecorded measures; Preset A remains selectable without claiming approval of its revised handling, and deferred joystick verification is not reported as passed
 
 #### Scenario: No human evaluation has occurred
 

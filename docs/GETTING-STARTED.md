@@ -188,8 +188,9 @@ The repository has:
 
 - `openspec/config.yaml`: project context and artifact rules.
 - `openspec/specs/project-foundation/spec.md`: requirements for the existing bootstrap.
-- `openspec/changes/movement-feel-experiment/`: a proposed experiment, design, scenarios, and unchecked implementation tasks.
-- `openspec/changes/archive/`: reserved for completed changes.
+- [Vehicle movement requirements](../openspec/specs/vehicle-movement/spec.md): synchronized movement experiment requirements.
+- [Archived movement experiment](../openspec/changes/archive/2026-12-07-movement-feel-experiment/proposal.md): design, scenarios, completed tasks, and acceptance evidence.
+- `openspec/changes/archive/`: completed changes, including movement and gear torque curves.
 - `.github/prompts/` and `.github/skills/`: CLI-generated Copilot integration.
 - `.github/copilot-instructions.md`: concise project-wide guidance written for this repository.
 
@@ -199,12 +200,12 @@ Suggested first conversation:
 
 ```text
 /opsx-explore
-Review the existing movement-feel-experiment proposal. Ask me about the
-smallest driving loop and how we will judge weight and predictability.
+Review the archived movement experiment and current movement requirements.
+Ask me about the smallest next driving improvement and how we will judge it.
 Do not implement anything yet.
 ```
 
-Then review/update the proposal, scenarios, and design. Choose an approved scope before asking `/opsx-apply` to implement it. For a new change, use `/opsx-propose` with a short feature description rather than creating a duplicate of the existing movement proposal.
+Use `/opsx-propose` with a short feature description to create a new change rather than editing archived work. Review its proposal, scenarios, and design, and choose an approved scope before asking `/opsx-apply` to implement it.
 
 Validate documents from PowerShell:
 
@@ -279,26 +280,28 @@ The scene is a 20 m placeholder hull in a lane at x = 30 m, facing four original
 
 Controls:
 
-| Command | Keyboard | Gamepad | Provisional joystick |
-|---|---|---|---|
-| Accelerator | W | Right trigger | Low end of the configured Z axis |
-| Brake | S | Left trigger | High end of the configured Z axis |
-| Steering | A/D | Left stick X | Configured X axis |
-| Shift down/up | Q/E | Left/right shoulder | Configured Joy5/Joy6 buttons |
+| Command | Keyboard | Gamepad | 
+|---|---|---|
+| Accelerator | W | Right trigger | 
+| Brake | S | Left trigger | 
+| Steering | A/D | Left stick X | 
+| Shift down/up | Q/E | Left/right shoulder |
 
 F1, F2, and F3 select keyboard, gamepad, and joystick. F4 cycles connected devices. P switches preset A (1.0 m/s² nominal propulsion reference) and B (1.5 m/s² nominal propulsion reference) only while stopped, then resets. These are not constant actual accelerations or guaranteed means: gear-specific speed-ratio torque curves scale propulsion, then passive resistance is subtracted. R resets. Stop before changing source. A lost window focus or disconnected device clears driving commands; release the controls before they arm again.
 
 First gear launches strongly; second launches sluggishly. Gears 3-5 cannot launch from rest. A slightly early shift, including fifth gear around 40 km/h, should still accelerate. A much earlier upshift can fall below a useful torque band and lose speed; shift down to recover. Reverse remains launch-capable. Brake overrides accelerator and full braking remains 6.0 m/s². These are provisional original curves, not a full engine/RPM simulation.
 
-Preset B is the timing target. With full accelerator and a shift at each gear's limit, its numeric pulls are about 3.5, 3.5, 3.5, 4.5, and 5.1 seconds for gears 1-5. Preset A uses the same curves with a lower nominal reference, so it is slower. Floor contact previously replaced simulated speed and made the scene about half as responsive as the numeric model. That is fixed; earlier acceleration and stopping logs are not readings of the configured rates, and braking will feel stronger than the last approved run.
+Preset B is the timing target. With full accelerator and a shift at each gear's limit, its numeric pulls are about 3.5, 3.5, 3.5, 4.5, and 5.1 seconds for gears 1-5. Preset A uses the same curves with a lower nominal reference, so it is slower. Floor contact previously replaced simulated speed and made the scene about half as responsive as the numeric model. That is fixed; earlier acceleration and stopping logs are not readings of the configured rates. Final acceptance includes later runs with the fix.
 
-The joystick axis and button exports default to Godot indices, not verified physical Z/Joy5/Joy6 identities. Do not treat that default as a hardware check.
+The joystick axis and button exports default to Godot indices, not verified physical Z identities. Do not treat that default as a hardware check.
 
 Exercise: from the reset, shift N-1 and accelerate. Shift to 2 at about 10 km/h and to 3 at about 20 km/h while moving; continue toward 35 km/h. Release the accelerator and brake fully at the marker 2 plane (200 m), turn 180° in Neutral, reverse about 10 m, then return at no more than 35 km/h with one gentle steering input. The Output panel logs accepted shifts with their onset speeds, acceleration, and stopping observations. Stopping distance is longitudinal Z displacement, not path length; compare straight runs with matched brake-onset speeds.
 
-For each preset on keyboard and gamepad, also reset for isolated first/second-gear launches and stationary gear-3/4/5 attempts. Try a 2-to-3 upshift at 5 km/h, observe slowing, then shift back to 2 to recover. Use higher gears only while moving (3-to-4 at about 35 km/h and 4-to-5 at about 50 km/h). Record the tested build/worktree revision, controls/device, preset, actual shift speeds, elapsed acceleration time, brake-onset speed/stopping displacement, and launch/bogging/recovery/turning impressions. State acceptance or requested tuning changes explicitly.
+For future tuning comparisons, reset for isolated first/second-gear launches and stationary gear-3/4/5 attempts. Try a 2-to-3 upshift at 5 km/h, observe slowing, then shift back to 2 to recover. Use higher gears only while moving (3-to-4 at about 35 km/h and 4-to-5 at about 50 km/h). Record the tested build/worktree revision, controls/device, preset, actual shift speeds, elapsed acceleration time, brake-onset speed/stopping displacement, and launch/bogging/recovery/turning impressions. State acceptance or requested tuning changes explicitly. Further Preset A comparison was dropped for this change, not reported as passed.
 
 Preset B is provisionally accepted from later keyboard and gamepad runs. Those runs do not approve Preset A, joystick hardware, or the earlier constant-acceleration logs. Automated checks and headless startup are not handling approval.
+
+Final designer review on 2026-12-07 supplied a Preset B gamepad stop from 100.000 km/h over 64.720 m longitudinal displacement at heading 0 degrees. Logged downshifts occurred at rest, so this is not the earlier overspeed-recovery stop. It is consistent with the configured 6.0 m/s² brake reference, not a formal stopping-distance pass threshold. Joystick verification remains deferred because of technical issues.
 
 Headless startup, which does not prove the first-person view:
 

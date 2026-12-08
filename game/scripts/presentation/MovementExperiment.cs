@@ -28,7 +28,6 @@ public partial class MovementExperiment : Node3D
     [Export] public double FifthKmh { get; set; } = 100;
     [Export] public ControlSource Source { get; set; } = ControlSource.Keyboard;
     [Export] public int DeviceId { get; set; }
-    // These are provisional engine indices, not verified physical Z/Joy5/Joy6 identities.
     [Export] public JoyAxis JoystickPedalAxis { get; set; } = JoyAxis.RightX;
     [Export] public JoyAxis JoystickSteeringAxis { get; set; } = JoyAxis.LeftX;
     [Export] public JoyButton JoystickDownButton { get; set; } = JoyButton.LeftShoulder;
@@ -298,7 +297,7 @@ public partial class MovementExperiment : Node3D
         string device = Source == ControlSource.Keyboard ? "W/S pedals, A/D steering, Q/E shifts" :
             Input.GetConnectedJoypads().Contains(DeviceId) ? $"Device {DeviceId}: {Input.GetJoyName(DeviceId)}" : $"Device {DeviceId}: unavailable";
         string joystick = Source == ControlSource.Joystick ?
-            $"\nPROVISIONAL: Z=axis {(int)JoystickPedalAxis}, X=axis {(int)JoystickSteeringAxis}, Joy5/6=buttons {(int)JoystickDownButton}/{(int)JoystickUpButton}" : "";
+            $"\nZ=axis {(int)JoystickPedalAxis}, X=axis {(int)JoystickSteeringAxis}" : "";
         _hud.Text = $"MOVEMENT EXPERIMENT | Preset {(_presetB ? "B" : "A")} (nominal {_tuning.Acceleration:F1} m/s²)\n" +
             $"Speed {State.Speed * 3.6:F1} km/h | Gear {gear} | Heading {State.Heading:F1}°\n" +
             $"{Source}: {device}{joystick}\n" +

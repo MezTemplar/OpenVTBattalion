@@ -27,15 +27,15 @@ Goals: observable motion, tunable response, shared command semantics, and inexpe
 
 ### Designer-confirmed input mappings
 
-| Command | Keyboard | Standard gamepad | Provisional joystick |
-|---|---|---|---|
-| Accelerator | W | Right trigger | Low end of Z-axis, increasing demand toward the low endpoint |
-| Brake | S | Left trigger | High end of Z-axis, increasing demand toward the high endpoint |
-| Steering | A/D | Left-stick X | X-axis |
-| Shift down | Q | Left shoulder | Joy5 |
-| Shift up | E | Right shoulder | Joy6 |
+| Command | Keyboard | Standard gamepad |
+|---|---|---|
+| Accelerator | W | Right trigger | 
+| Brake | S | Left trigger | 
+| Steering | A/D | Left-stick X | 
+| Shift down | Q | Left shoulder |
+| Shift up | E | Right shoulder | 
 
-The Z-axis has a centered dead zone that requests neither accelerator nor brake. Normalize/calibrate the device axis outside simulation; use the provisional width below. Joy5/Joy6 are the designer's button labels, not assumed Godot button indices. Confirm their actual engine mapping on the device. Gamepad triggers produce independent pedal demands and left-stick X produces steering demand through the same logical command model.
+The Z-axis has a centered dead zone that requests neither accelerator nor brake. Normalize/calibrate the device axis outside simulation; use the provisional width below. Gamepad triggers produce independent pedal demands and left-stick X produces steering demand through the same logical command model.
 
 ### Approved starting tuning, not validated handling
 
@@ -53,7 +53,7 @@ The Z-axis has a centered dead zone that requests neither accelerator nor brake.
 
 The gear speed limits reflect the designer's revised research-informed starting values, not independently verified original-game gear ratios. They remain provisional experiment tuning.
 
-Vary only the nominal propulsion reference between presets to isolate its effect. The approved [gear-torque-curves follow-up](../gear-torque-curves/design.md) replaces constant acceleration with gear-specific speed-ratio multipliers and subtracts passive resistance during propulsion. First gear launches strongly, second gear sluggishly, and gears 3-5 cannot launch from rest. The references are not guaranteed mean accelerations. Keep stopping cleanup from suppressing a successful slow launch.
+Vary only the nominal propulsion reference between presets to isolate its effect. The approved [gear-torque-curves follow-up](../2026-12-07-gear-torque-curves/design.md) replaces constant acceleration with gear-specific speed-ratio multipliers and subtracts passive resistance during propulsion. First gear launches strongly, second gear sluggishly, and gears 3-5 cannot launch from rest. The references are not guaranteed mean accelerations. Keep stopping cleanup from suppressing a successful slow launch.
 
 Future selectable VTs may derive acceleration from a torque rating. No rating-to-acceleration formula, physical torque unit, or vehicle-selection system is defined here. Max Speed, Stabilizer, Torque, Veering, Fuel, Max Load, Durability, Generation, Class, and Cost are future design context, not additional systems for this experiment. A/B remain handling presets for one placeholder VT.
 
@@ -81,7 +81,6 @@ Use all four markers as visible distance/scale references; this first loop uses 
 ## Implementation follow-through
 
 - Select the smallest practical pure-calculation test runner and document its command during implementation; do not add an empty framework in exploration.
-- Verify joystick axis ranges and Joy5/Joy6 mapping on the actual device, and test the standard-gamepad bindings separately. These are implementation/hardware checks, not completed scope-review evidence.
 - Document scene lane clearance, camera tuning, and repeatable gear/steering input sequences with the implemented exercise; preserve the approved course, command semantics, and provisional tuning.
 
 Scope review is complete for the starting experiment. Revisit approved behavior only when implementation or playtest evidence warrants a design change.
@@ -109,4 +108,28 @@ After that change, the designer reported that the test felt better and supplied 
 
 These scene logs were recorded while floor contact replaced simulated speed with the tick's average velocity, approximately halving acceleration and braking. They remain historical impressions, not measurements of the configured rates. Floor contact no longer does that; obstacle collisions still reduce speed. Configured full braking stays 6.0 m/s^2, so the next run will feel stronger than the approved post-change session.
 
-Preset B remains the provisional preferred starting preset from these historical constant-acceleration runs. The torque-curve revision requires a new keyboard/gamepad comparison; the earlier logs do not validate it. Joystick axes and Joy5/Joy6 remain unverified. On 2026-12-07 the designer explicitly deferred that check because of technical issues. Preset A is no longer a required comparison; Preset B is the accepted handling preset. This change stays active until its pre-archive review is done.
+Preset B was the provisional preferred starting preset from these historical constant-acceleration runs. Those logs do not validate torque curves. Later keyboard/gamepad acceptance is recorded in the [archived torque-curve design](../2026-12-07-gear-torque-curves/design.md). On 2026-12-07 the designer dropped further Preset A comparison and deferred joystick verification because of technical issues. Preset A remains available, but its revised handling is not approved.
+
+### Final designer review and braking observation, 2026-12-07
+
+The designer reported "Final review was good" and supplied the following Preset B gamepad log. No new build hash or device model was supplied. The shift/acceleration portion matches the previously recorded gamepad session; the stopping observation adds high-speed braking evidence, not an independent repeat of the acceleration run.
+
+```text
+Movement observation: preset=B, source=Gamepad, shift=0->1, shift-speed=0.000 km/h, t=3.250 s
+Movement observation: preset=B, source=Gamepad, shift=1->2, shift-speed=10.000 km/h, t=7.017 s
+Movement observation: preset=B, source=Gamepad, shift=2->3, shift-speed=20.000 km/h, t=10.683 s
+Movement observation: preset=B, source=Gamepad, target=35.0 km/h, acceleration elapsed=10.933 s
+Movement observation: preset=B, source=Gamepad, shift=3->4, shift-speed=35.000 km/h, t=14.533 s
+Movement observation: preset=B, source=Gamepad, shift=4->5, shift-speed=46.537 km/h, t=18.017 s
+Movement observation: marker 2 crossing speed=99.520 km/h, t=23.383 s
+Movement observation: preset=B, source=Gamepad, brake-onset=100.000 km/h, longitudinal stopping distance=64.720 m, heading=0.000 deg
+Movement observation: preset=B, source=Gamepad, shift=5->4, shift-speed=0.000 km/h, t=28.833 s
+Movement observation: preset=B, source=Gamepad, shift=4->3, shift-speed=0.000 km/h, t=29.600 s
+Movement observation: preset=B, source=Gamepad, shift=3->2, shift-speed=0.000 km/h, t=29.867 s
+```
+
+The measured longitudinal stop is 64.720 m from 100.000 km/h with final heading 0 degrees. The logged downshifts occurred at rest, unlike the earlier overspeed-recovery stop. This is consistent with the approximately 64.3 m analytical full-brake reference at 6.0 m/s^2; the log does not record continuous pedal demand or path length, and no formal stopping-distance threshold was approved.
+
+Final review maps device-independent commands and safe input loss to the input adapter and focused checks; bounded movement, tuning, and gear semantics to the pure model and numeric checks; and course scale, camera, HUD, and physics-tick collision integration to the scene orchestration and recorded manual evaluation. Preset B is provisionally accepted on keyboard/gamepad. No numerical turning-overshoot/corrective-input record, joystick verification, LAN test, or export test is claimed. Further Preset A comparison and joystick verification remain explicitly deferred, not passed.
+
+Final automated verification on 2026-12-07: all 16 focused movement checks passed, including both presets' nontrivial 30/60/120 Hz trajectories; the game build passed with zero warnings/errors; Godot 4.7.2 .NET headless import, bootstrap, and explicit movement-scene startup passed with their expected ready markers; strict OpenSpec validation passed all three items. These checks are separate from designer-supplied manual evidence. `git diff --check` reported existing trailing whitespace in the modified control tables and task 3.1; no unrelated formatting cleanup was performed.
