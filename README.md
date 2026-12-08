@@ -6,7 +6,7 @@ This is an independent, unofficial project. It is not affiliated with or endorse
 
 ## Current status
 
-**Initial scaffold, not a playable game.** The project launches a simple 3D scene with a C# status overlay. Vehicle movement, input mapping, and multiplayer are not implemented yet.
+**Local movement experiment, not a playable multiplayer game.** The bootstrap scene still launches. A separate driving scene provides a 20 m placeholder VT, four scale markers, and keyboard, standard-gamepad, and unverified joystick mappings. Gear-dependent torque curves give strong first-gear launch, sluggish second-gear launch, and no launch in gears 3-5. Preset B is tuned toward original-game shift-at-limit pulls of about 3.5, 3.5, 3.5, 4.5, and 5.1 seconds; a slightly early fifth gear still accelerates. Presets A/B use nominal propulsion references of 1.0/1.5 m/s². Full braking remains 6.0 m/s². Floor contact was incorrectly halving scene acceleration and braking; that is fixed, so earlier logs do not measure the configured rates. Preset B is provisionally accepted after keyboard and gamepad runs. Gamepad pulls were 3.77, 3.67, and 3.85 seconds, and an early fifth-gear shift still reached about 100 km/h. Final gamepad review recorded a 100 km/h stop over 64.720 m longitudinal displacement. Further Preset A comparison was dropped and joystick verification deferred, not passed. Networking is not implemented.
 
 The first MVP is a **two-player PC LAN driving sandbox**:
 
@@ -35,6 +35,12 @@ dotnet build .\game\OpenVTBattalion.csproj
 
 The smoke check requires `GODOT4` to point to the Godot .NET executable. It checks compilation, headless import, and the C# bootstrap—not handling quality or multiplayer.
 
+Focused movement checks, which do not load Godot or claim handling quality:
+
+```powershell
+dotnet run --project .\tests\simulation\MovementChecks.csproj
+```
+
 ## Repository layout
 
 | Location | Purpose |
@@ -42,18 +48,18 @@ The smoke check requires `GODOT4` to point to the Godot .NET executable. It chec
 | [game/](game/) | Godot project, scenes, C# scripts, and original assets |
 | [docs/](docs/) | Setup instructions and delivery plan |
 | [openspec/](openspec/) | Requirements, proposed changes, and archived work |
-| [tests/](tests/) | Reserved for simulation and integration tests |
+| [tests/](tests/) | Focused movement checks; integration tests remain reserved |
 | [tools/](tools/) | Reserved for optional controller and interoperability utilities |
 | [scripts/](scripts/) | Developer validation scripts |
 | [.github/](.github/) | Copilot instructions and generated OpenSpec integration |
 
-The test and tool folders are placeholders; no gameplay test suite or hardware utilities exist yet.
+`tests/simulation` runs the numeric movement checks. `tests/integration` and `tools/` remain placeholders. No hardware utility exists yet.
 
 ## Development approach
 
 **Spec-driven engineering, playtest-driven design.** Approve a small change, implement it, test the observable behavior, then playtest and revise the handling. OpenSpec requirements are not substitutes for executable tests or physical hardware checks.
 
-The [first proposed change](openspec/changes/movement-feel-experiment/proposal.md) investigates movement feel. Its implementation tasks remain unchecked. See the [OpenSpec workflow](docs/GETTING-STARTED.md#8-use-openspec-for-the-next-change) for using it with Copilot.
+The [movement experiment](openspec/changes/archive/2026-12-07-movement-feel-experiment/proposal.md) is archived with final designer approval of Preset B on keyboard/gamepad and requirements synchronized to the [vehicle movement spec](openspec/specs/vehicle-movement/spec.md). The follow-up [gear torque curves](openspec/changes/archive/2026-12-07-gear-torque-curves/proposal.md) is also archived. Final gamepad evidence includes a 100 km/h stop over 64.720 m longitudinal displacement. Further Preset A comparison was dropped and joystick verification deferred, not passed. See the [OpenSpec workflow](docs/GETTING-STARTED.md#8-use-openspec-for-the-next-change) and [movement launch steps](docs/GETTING-STARTED.md#11-run-the-movement-experiment).
 
 Contributions should keep both specialist and standard controls viable and include relevant validation. Discuss substantial scope changes before implementation. AI-assisted code must be reviewed and tested like any other contribution.
 
