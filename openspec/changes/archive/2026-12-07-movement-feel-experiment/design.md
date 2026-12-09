@@ -13,7 +13,7 @@ Goals: observable motion, tunable response, shared command semantics, and inexpe
 1. Use a straightforward velocity/heading model integrated with a Godot collision body, provisionally CharacterBody3D. Review collision/slope needs before committing to a more complex rigid-body model.
 2. Integrate in `_PhysicsProcess` using its elapsed time. Presentation may update separately; render frame rate must not determine acceleration.
 3. Keep numeric calculations callable without polling Godot Input. Use explicit command values and state/tuning data. Add a small ordinary .NET library only if the test runner needs it.
-4. Keep device mapping outside simulation. Keyboard, gamepad, and joystick create equivalent commands; matching capabilities does not require identical physical sequences. The joystick mapping is provisional and does not establish specialist-adapter support.
+4. Keep device mapping outside simulation. Keyboard, gamepad, and cockpit controller create equivalent commands; matching capabilities does not require identical physical sequences. The cockpit-controller mapping is provisional and does not establish specialist-adapter support.
 5. Expose tuning and record presets. Do not hard-code values as permanent requirements until tested.
 6. Keep the bootstrap scene intact and create a dedicated driving experiment scene. Explicitly document how to launch it.
 7. Scale the scene in meters (one Godot unit represents one meter), with a placeholder VT height within 18-25 meters. Size the test area and references for that vehicle rather than a human-sized vehicle. Use four rectangular markers, each X=8 m, Y=8 m, Z=16 m, in a straight row at 200 m center-to-center spacing.
@@ -48,7 +48,7 @@ The Z-axis has a centered dead zone that requests neither accelerator nor brake.
 | Maximum turning rate | 15 degrees/s at rest, tapering to 5 degrees/s at 100 km/h | Same as A |
 | Turning-rate acceleration/deceleration | 30 degrees/s^2 | Same as A |
 | Downshift overspeed slowing | 3.0 m/s^2, without stacked braking or passive resistance | Same as A |
-| Joystick centered dead zone | +/-0.05 on a normalized -1 to +1 axis | Same as A |
+| Cockpit-controller centered dead zone | +/-0.05 on a normalized -1 to +1 axis | Same as A |
 | Stopped speed threshold | Magnitude <=0.05 m/s; snap residual motion to zero when stopping | Same as A |
 
 The gear speed limits reflect the designer's revised research-informed starting values, not independently verified original-game gear ratios. They remain provisional experiment tuning.
@@ -91,7 +91,7 @@ A simple model may eventually need replacement for slopes or terrain. Accept tha
 
 ## Validation
 
-Check acceleration/speed bounds including smooth downshift overspeed recovery, brake priority, braking in both directions without brake-induced reversal, passive slowing, Neutral behavior, stationary turning, direction-change gating through Neutral, single-press shifts, endpoints, centered joystick commands, heading response, and equivalent commands. Use the initial tolerances above; do not promise cross-platform deterministic physics. Manually compare at least two presets with keyboard and gamepad, recording build, preset, observations, and unresolved problems. Check the joystick mapping separately on the actual device; do not substitute this for the standard-gamepad playtest or claim hardware verification from calculation tests.
+Check acceleration/speed bounds including smooth downshift overspeed recovery, brake priority, braking in both directions without brake-induced reversal, passive slowing, Neutral behavior, stationary turning, direction-change gating through Neutral, single-press shifts, endpoints, centered cockpit-controller commands, heading response, and equivalent commands. Use the initial tolerances above; do not promise cross-platform deterministic physics. Manually compare at least two presets with keyboard and gamepad, recording build, preset, observations, and unresolved problems. Check the cockpit-controller mapping separately on the actual device; do not substitute this for the standard-gamepad playtest or claim hardware verification from calculation tests.
 
 ### First handling observation, 2026-12-07
 
@@ -108,7 +108,7 @@ After that change, the designer reported that the test felt better and supplied 
 
 These scene logs were recorded while floor contact replaced simulated speed with the tick's average velocity, approximately halving acceleration and braking. They remain historical impressions, not measurements of the configured rates. Floor contact no longer does that; obstacle collisions still reduce speed. Configured full braking stays 6.0 m/s^2, so the next run will feel stronger than the approved post-change session.
 
-Preset B was the provisional preferred starting preset from these historical constant-acceleration runs. Those logs do not validate torque curves. Later keyboard/gamepad acceptance is recorded in the [archived torque-curve design](../2026-12-07-gear-torque-curves/design.md). On 2026-12-07 the designer dropped further Preset A comparison and deferred joystick verification because of technical issues. Preset A remains available, but its revised handling is not approved.
+Preset B was the provisional preferred starting preset from these historical constant-acceleration runs. Those logs do not validate torque curves. Later keyboard/gamepad acceptance is recorded in the [archived torque-curve design](../2026-12-07-gear-torque-curves/design.md). On 2026-12-07 the designer dropped further Preset A comparison and deferred cockpit-controller verification because of technical issues. Preset A remains available, but its revised handling is not approved.
 
 ### Final designer review and braking observation, 2026-12-07
 
@@ -130,6 +130,6 @@ Movement observation: preset=B, source=Gamepad, shift=3->2, shift-speed=0.000 km
 
 The measured longitudinal stop is 64.720 m from 100.000 km/h with final heading 0 degrees. The logged downshifts occurred at rest, unlike the earlier overspeed-recovery stop. This is consistent with the approximately 64.3 m analytical full-brake reference at 6.0 m/s^2; the log does not record continuous pedal demand or path length, and no formal stopping-distance threshold was approved.
 
-Final review maps device-independent commands and safe input loss to the input adapter and focused checks; bounded movement, tuning, and gear semantics to the pure model and numeric checks; and course scale, camera, HUD, and physics-tick collision integration to the scene orchestration and recorded manual evaluation. Preset B is provisionally accepted on keyboard/gamepad. No numerical turning-overshoot/corrective-input record, joystick verification, LAN test, or export test is claimed. Further Preset A comparison and joystick verification remain explicitly deferred, not passed.
+Final review maps device-independent commands and safe input loss to the input adapter and focused checks; bounded movement, tuning, and gear semantics to the pure model and numeric checks; and course scale, camera, HUD, and physics-tick collision integration to the scene orchestration and recorded manual evaluation. Preset B is provisionally accepted on keyboard/gamepad. No numerical turning-overshoot/corrective-input record, cockpit-controller verification, LAN test, or export test is claimed. Further Preset A comparison and cockpit-controller verification remain explicitly deferred, not passed.
 
 Final automated verification on 2026-12-07: all 16 focused movement checks passed, including both presets' nontrivial 30/60/120 Hz trajectories; the game build passed with zero warnings/errors; Godot 4.7.2 .NET headless import, bootstrap, and explicit movement-scene startup passed with their expected ready markers; strict OpenSpec validation passed all three items. These checks are separate from designer-supplied manual evidence. `git diff --check` reported existing trailing whitespace in the modified control tables and task 3.1; no unrelated formatting cleanup was performed.

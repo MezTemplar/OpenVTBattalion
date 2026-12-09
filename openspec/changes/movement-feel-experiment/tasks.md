@@ -12,9 +12,9 @@
 
 ## 3. Standard controls and checks
 
-- [ ] 3.1 Add WASD/Q/E keyboard, standard-gamepad, and provisional Z/X/Joy5/Joy6 joystick mappings into the shared command model, including a centered Z-axis dead zone; verify actual joystick axes/buttons separately.
+- [ ] 3.1 Add WASD/Q/E keyboard, standard-gamepad, and provisional Z/X/Joy5/Joy6 cockpit-controller mappings into the shared command model, including a centered Z-axis dead zone; verify actual cockpit-controller axes/buttons separately.
 - [ ] 3.2 Clear stale commands when input is unavailable or loses focus.
-- [ ] 3.3 Add focused calculation tests for bounds, brake priority, coasting, Neutral, stationary turning, direction-change gating through Neutral, single-press/endpoint shifts, smooth downshift recovery, command parity, and joystick normalization; verify the approved 30/60/120 Hz tolerances with a documented runner and command.
+- [ ] 3.3 Add focused calculation tests for bounds, brake priority, coasting, Neutral, stationary turning, direction-change gating through Neutral, single-press/endpoint shifts, smooth downshift recovery, command parity, and cockpit-controller normalization; verify the approved 30/60/120 Hz tolerances with a documented runner and command.
 - [ ] 3.4 Build/import/run the project and validate the OpenSpec change.
 
 ## 4. Manual evidence and documentation

@@ -6,7 +6,7 @@ Deliver a small, independently created vehicle simulation that makes a heavy mac
 
 The MVP is **two players on two Windows PCs completing a short driving exercise over LAN**. It is not a remake, full combat game, or Xbox-compatible client.
 
-Current implementation: the bootstrap scene plus a local movement experiment. Milestone 1 has provisional designer acceptance of Preset B on keyboard/gamepad; joystick verification is deferred, not passed. Later milestones remain future work. Use evidence-based gates rather than a fixed delivery date; this is a solo, spare-time project.
+Current implementation: the bootstrap scene plus a local movement experiment. Milestone 1 has provisional designer acceptance of Preset B on keyboard/gamepad; cockpit-controller verification is deferred, not passed. Later milestones remain future work. Use evidence-based gates rather than a fixed delivery date; this is a solo, spare-time project.
 
 ## Definition of MVP completion
 
@@ -47,7 +47,7 @@ Full hardware utilization remains a long-term aim. The MVP must diagnose adapter
 
 ### 1. Resolve movement feel before building networking
 
-**OpenSpec changes:** `movement-feel-experiment` and `gear-torque-curves` (Preset B accepted after torque retuning; further Preset A comparison dropped and joystick check deferred).
+**OpenSpec changes:** `movement-feel-experiment` and `gear-torque-curves` (Preset B accepted after torque retuning; further Preset A comparison dropped and cockpit-controller check deferred).
 
 **Output:** a single controllable machine and a repeatable driving loop.
 
@@ -60,7 +60,7 @@ Full hardware utilization remains a long-term aim. The MVP must diagnose adapter
 - Add focused calculation tests for bounds, braking, heading response, and equivalent logical inputs.
 - Compare at least two handling presets. Record observed stopping behavior, overshoot, turn predictability, and player impressions.
 
-**Gate:** on 2026-12-07 the designer preferred Preset B using keyboard/gamepad, then reported better braking after full deceleration increased to 6.0 m/s². Those scene measurements were taken while floor contact halved simulated acceleration and braking, so they are not direct readings of the configured rates. The first torque-curve keyboard session found upper gears too punitive when shifted slightly early and supplied original-game pull times of 3.5/3.5/3.5/4.5/5 seconds. Curves were retuned toward those Preset B times and floor contact no longer replaces speed. Preset B is provisionally accepted from keyboard and gamepad runs recorded in the archived torque-curve design. Final movement review was approved and supplied a gamepad stop from 100 km/h over 64.720 m longitudinal displacement, with downshifts at rest. Further Preset A comparison was dropped and joystick verification deferred because of technical issues. Both changes are archived and their requirements synchronized. Do not equate numeric checks with handling or joystick approval.
+**Gate:** on 2026-12-07 the designer preferred Preset B using keyboard/gamepad, then reported better braking after full deceleration increased to 6.0 m/s². Those scene measurements were taken while floor contact halved simulated acceleration and braking, so they are not direct readings of the configured rates. The first torque-curve keyboard session found upper gears too punitive when shifted slightly early and supplied original-game pull times of 3.5/3.5/3.5/4.5/5 seconds. Curves were retuned toward those Preset B times and floor contact no longer replaces speed. Preset B is provisionally accepted from keyboard and gamepad runs recorded in the archived torque-curve design. Final movement review was approved and supplied a gamepad stop from 100 km/h over 64.720 m longitudinal displacement, with downshifts at rest. Further Preset A comparison was dropped and cockpit-controller verification deferred because of technical issues. Both changes are archived and their requirements synchronized. Do not equate numeric checks with handling or cockpit-controller approval.
 
 ### 2. Prove input parity and hardware feasibility
 
@@ -165,4 +165,4 @@ Investigate protocol compatibility and asset formats independently of PC LAN net
 
 The initial scaffold passed a C# build, headless Godot import, and C# bootstrap smoke check on Windows with Godot 4.7.2 .NET. Both SDK 10.0.403 and SDK 8.0.427 were checked; SDK 10 can build the unchanged net8.0 target. OpenSpec validation is required separately for requirement changes.
 
-The retuned torque curves passed 16 focused numeric movement checks, including Preset B shift-at-limit times, slightly early fifth-gear acceleration, launch/bogging, and nontrivial 30/60/120 Hz trajectories. These do not establish handling quality. Later keyboard/gamepad playtests provisionally accepted Preset B, and final review supplied high-speed gamepad braking evidence. Further Preset A comparison was dropped; joystick hardware, independent LEDs, multiplayer, exported builds, and Xbox interoperability remain unverified. Keep future validation reports equally explicit.
+The retuned torque curves passed 16 focused numeric movement checks, including Preset B shift-at-limit times, slightly early fifth-gear acceleration, launch/bogging, and nontrivial 30/60/120 Hz trajectories. These do not establish handling quality. Later keyboard/gamepad playtests provisionally accepted Preset B, and final review supplied high-speed gamepad braking evidence. Further Preset A comparison was dropped; cockpit-controller hardware, independent LEDs, multiplayer, exported builds, and Xbox interoperability remain unverified. Keep future validation reports equally explicit.

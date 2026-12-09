@@ -13,7 +13,7 @@ Goals: observable motion, tunable response, shared command semantics, and inexpe
 1. Use a straightforward velocity/heading model integrated with a Godot collision body, provisionally CharacterBody3D. Review collision/slope needs before committing to a more complex rigid-body model.
 2. Integrate in `_PhysicsProcess` using its elapsed time. Presentation may update separately; render frame rate must not determine acceleration.
 3. Keep numeric calculations callable without polling Godot Input. Use explicit command values and state/tuning data. Add a small ordinary .NET library only if the test runner needs it.
-4. Keep device mapping outside simulation. Keyboard, gamepad, and joystick create equivalent commands; matching capabilities does not require identical physical sequences. The joystick mapping is provisional and does not establish specialist-adapter support.
+4. Keep device mapping outside simulation. Keyboard, gamepad, and cockpit controller create equivalent commands; matching capabilities does not require identical physical sequences. The cockpit-controller mapping is provisional and does not establish specialist-adapter support.
 5. Expose tuning and record presets. Do not hard-code values as permanent requirements until tested.
 6. Keep the bootstrap scene intact and create a dedicated driving experiment scene. Explicitly document how to launch it.
 7. Scale the scene in meters (one Godot unit represents one meter), with a placeholder VT height within 18-25 meters. Size the test area and references for that vehicle rather than a human-sized vehicle. Use four rectangular markers, each X=8 m, Y=8 m, Z=16 m, in a straight row at 200 m center-to-center spacing.
@@ -27,7 +27,7 @@ Goals: observable motion, tunable response, shared command semantics, and inexpe
 
 ### Designer-confirmed input mappings
 
-| Command | Keyboard | Standard gamepad | Provisional joystick |
+| Command | Keyboard | Standard gamepad | Provisional cockpit controller |
 |---|---|---|---|
 | Accelerator | W | Right trigger | Low end of Z-axis, increasing demand toward the low endpoint |
 | Brake | S | Left trigger | High end of Z-axis, increasing demand toward the high endpoint |
@@ -48,7 +48,7 @@ The Z-axis has a centered dead zone that requests neither accelerator nor brake.
 | Maximum turning rate | 15 degrees/s at rest, tapering to 5 degrees/s at 100 km/h | Same as A |
 | Turning-rate acceleration/deceleration | 30 degrees/s^2 | Same as A |
 | Downshift overspeed slowing | 3.0 m/s^2, without stacked braking or passive resistance | Same as A |
-| Joystick centered dead zone | +/-0.05 on a normalized -1 to +1 axis | Same as A |
+| Cockpit-controller centered dead zone | +/-0.05 on a normalized -1 to +1 axis | Same as A |
 | Stopped speed threshold | Magnitude <=0.05 m/s; snap residual motion to zero when stopping | Same as A |
 
 The gear speed limits reflect the designer's revised research-informed starting values, not independently verified original-game gear ratios. They remain provisional experiment tuning.
@@ -81,7 +81,7 @@ Use all four markers as visible distance/scale references; this first loop uses 
 ## Implementation follow-through
 
 - Select the smallest practical pure-calculation test runner and document its command during implementation; do not add an empty framework in exploration.
-- Verify joystick axis ranges and Joy5/Joy6 mapping on the actual device, and test the standard-gamepad bindings separately. These are implementation/hardware checks, not completed scope-review evidence.
+- Verify cockpit-controller axis ranges and Joy5/Joy6 mapping on the actual device, and test the standard-gamepad bindings separately. These are implementation/hardware checks, not completed scope-review evidence.
 - Document scene lane clearance, camera tuning, and repeatable gear/steering input sequences with the implemented exercise; preserve the approved course, command semantics, and provisional tuning.
 
 Scope review is complete for the starting experiment. Revisit approved behavior only when implementation or playtest evidence warrants a design change.
@@ -92,4 +92,4 @@ A simple model may eventually need replacement for slopes or terrain. Accept tha
 
 ## Validation
 
-Check acceleration/speed bounds including smooth downshift overspeed recovery, brake priority, braking in both directions without brake-induced reversal, passive slowing, Neutral behavior, stationary turning, direction-change gating through Neutral, single-press shifts, endpoints, centered joystick commands, heading response, and equivalent commands. Use the initial tolerances above; do not promise cross-platform deterministic physics. Manually compare at least two presets with keyboard and gamepad, recording build, preset, observations, and unresolved problems. Check the joystick mapping separately on the actual device; do not substitute this for the standard-gamepad playtest or claim hardware verification from calculation tests.
+Check acceleration/speed bounds including smooth downshift overspeed recovery, brake priority, braking in both directions without brake-induced reversal, passive slowing, Neutral behavior, stationary turning, direction-change gating through Neutral, single-press shifts, endpoints, centered cockpit-controller commands, heading response, and equivalent commands. Use the initial tolerances above; do not promise cross-platform deterministic physics. Manually compare at least two presets with keyboard and gamepad, recording build, preset, observations, and unresolved problems. Check the cockpit-controller mapping separately on the actual device; do not substitute this for the standard-gamepad playtest or claim hardware verification from calculation tests.

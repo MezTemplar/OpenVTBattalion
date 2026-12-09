@@ -2,7 +2,7 @@
 
 ### Requirement: Device-independent driving commands
 
-The movement experiment SHALL accept logical accelerator, brake, steering, and sequential gear-selection commands independently of keyboard, gamepad, or joystick polling. Accelerator input SHALL represent driving demand, not a target speed or latched throttle setting.
+The movement experiment SHALL accept logical accelerator, brake, steering, and sequential gear-selection commands independently of keyboard, gamepad, or cockpit-controller polling. Accelerator input SHALL represent driving demand, not a target speed or latched throttle setting.
 
 #### Scenario: Equivalent input commands
 
@@ -14,9 +14,9 @@ The movement experiment SHALL accept logical accelerator, brake, steering, and s
 - **WHEN** the keyboard adapter is active
 - **THEN** W requests acceleration, S requests braking, A/D request steering, Q requests shifting down, and E requests shifting up
 
-#### Scenario: Provisional joystick driving controls
+#### Scenario: Provisional cockpit-controller driving controls
 
-- **WHEN** the joystick adapter is active with its axis ranges and button mapping verified
+- **WHEN** the cockpit-controller adapter is active with its axis ranges and button mapping verified
 - **THEN** the low end of Z requests acceleration, the high end requests braking, a centered dead zone requests neither, X requests steering
 
 #### Scenario: Standard-gamepad driving controls
@@ -122,7 +122,7 @@ The movement experiment SHALL provide a simple original test area, visible speed
 #### Scenario: Final acceptance after torque-curve retuning
 
 - **WHEN** the designer accepts Preset B after keyboard/gamepad evaluation of the revised torque curves and explicitly drops further Preset A comparison
-- **THEN** the final review records that approval, retains the initial comparison as historical evidence, and distinguishes measured observations from unrecorded measures; Preset A remains selectable without claiming approval of its revised handling, and deferred joystick verification is not reported as passed
+- **THEN** the final review records that approval, retains the initial comparison as historical evidence, and distinguishes measured observations from unrecorded measures; Preset A remains selectable without claiming approval of its revised handling, and deferred cockpit-controller verification is not reported as passed
 
 #### Scenario: No human evaluation has occurred
 

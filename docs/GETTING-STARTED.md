@@ -287,21 +287,21 @@ Controls:
 | Steering | A/D | Left stick X | 
 | Shift down/up | Q/E | Left/right shoulder |
 
-F1, F2, and F3 select keyboard, gamepad, and joystick. F4 cycles connected devices. P switches preset A (1.0 m/s² nominal propulsion reference) and B (1.5 m/s² nominal propulsion reference) only while stopped, then resets. These are not constant actual accelerations or guaranteed means: gear-specific speed-ratio torque curves scale propulsion, then passive resistance is subtracted. R resets. Stop before changing source. A lost window focus or disconnected device clears driving commands; release the controls before they arm again.
+F1, F2, and F3 select keyboard, gamepad, and cockpit controller. F4 cycles connected devices. P switches preset A (1.0 m/s² nominal propulsion reference) and B (1.5 m/s² nominal propulsion reference) only while stopped, then resets. These are not constant actual accelerations or guaranteed means: gear-specific speed-ratio torque curves scale propulsion, then passive resistance is subtracted. R resets. Stop before changing source. A lost window focus or disconnected device clears driving commands; release the controls before they arm again.
 
 First gear launches strongly; second launches sluggishly. Gears 3-5 cannot launch from rest. A slightly early shift, including fifth gear around 40 km/h, should still accelerate. A much earlier upshift can fall below a useful torque band and lose speed; shift down to recover. Reverse remains launch-capable. Brake overrides accelerator and full braking remains 6.0 m/s². These are provisional original curves, not a full engine/RPM simulation.
 
 Preset B is the timing target. With full accelerator and a shift at each gear's limit, its numeric pulls are about 3.5, 3.5, 3.5, 4.5, and 5.1 seconds for gears 1-5. Preset A uses the same curves with a lower nominal reference, so it is slower. Floor contact previously replaced simulated speed and made the scene about half as responsive as the numeric model. That is fixed; earlier acceleration and stopping logs are not readings of the configured rates. Final acceptance includes later runs with the fix.
 
-The joystick axis and button exports default to Godot indices, not verified physical Z identities. Do not treat that default as a hardware check.
+The cockpit-controller axis and button exports default to Godot indices, not verified physical Z identities. Do not treat that default as a hardware check.
 
 Exercise: from the reset, shift N-1 and accelerate. Shift to 2 at about 10 km/h and to 3 at about 20 km/h while moving; continue toward 35 km/h. Release the accelerator and brake fully at the marker 2 plane (200 m), turn 180° in Neutral, reverse about 10 m, then return at no more than 35 km/h with one gentle steering input. The Output panel logs accepted shifts with their onset speeds, acceleration, and stopping observations. Stopping distance is longitudinal Z displacement, not path length; compare straight runs with matched brake-onset speeds.
 
 For future tuning comparisons, reset for isolated first/second-gear launches and stationary gear-3/4/5 attempts. Try a 2-to-3 upshift at 5 km/h, observe slowing, then shift back to 2 to recover. Use higher gears only while moving (3-to-4 at about 35 km/h and 4-to-5 at about 50 km/h). Record the tested build/worktree revision, controls/device, preset, actual shift speeds, elapsed acceleration time, brake-onset speed/stopping displacement, and launch/bogging/recovery/turning impressions. State acceptance or requested tuning changes explicitly. Further Preset A comparison was dropped for this change, not reported as passed.
 
-Preset B is provisionally accepted from later keyboard and gamepad runs. Those runs do not approve Preset A, joystick hardware, or the earlier constant-acceleration logs. Automated checks and headless startup are not handling approval.
+Preset B is provisionally accepted from later keyboard and gamepad runs. Those runs do not approve Preset A, cockpit-controller hardware, or the earlier constant-acceleration logs. Automated checks and headless startup are not handling approval.
 
-Final designer review on 2026-12-07 supplied a Preset B gamepad stop from 100.000 km/h over 64.720 m longitudinal displacement at heading 0 degrees. Logged downshifts occurred at rest, so this is not the earlier overspeed-recovery stop. It is consistent with the configured 6.0 m/s² brake reference, not a formal stopping-distance pass threshold. Joystick verification remains deferred because of technical issues.
+Final designer review on 2026-12-07 supplied a Preset B gamepad stop from 100.000 km/h over 64.720 m longitudinal displacement at heading 0 degrees. Logged downshifts occurred at rest, so this is not the earlier overspeed-recovery stop. It is consistent with the configured 6.0 m/s² brake reference, not a formal stopping-distance pass threshold. Cockpit-controller verification remains deferred because of technical issues.
 
 Headless startup, which does not prove the first-person view:
 

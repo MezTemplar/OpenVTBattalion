@@ -8,7 +8,7 @@ namespace OpenVTBattalion.Presentation;
 
 public partial class MovementExperiment : Node3D
 {
-    public enum ControlSource { Keyboard, Gamepad, Joystick }
+    public enum ControlSource { Keyboard, Gamepad, CockpitController }
 
     [Export] public Vector3 NosePosition { get; set; } = new(0, 18, -3.1f);
     [Export(PropertyHint.Range, "40,110")] public float CameraFov { get; set; } = 75;
@@ -28,10 +28,10 @@ public partial class MovementExperiment : Node3D
     [Export] public double FifthKmh { get; set; } = 100;
     [Export] public ControlSource Source { get; set; } = ControlSource.Keyboard;
     [Export] public int DeviceId { get; set; }
-    [Export] public JoyAxis JoystickPedalAxis { get; set; } = JoyAxis.RightX;
-    [Export] public JoyAxis JoystickSteeringAxis { get; set; } = JoyAxis.LeftX;
-    [Export] public JoyButton JoystickDownButton { get; set; } = JoyButton.LeftShoulder;
-    [Export] public JoyButton JoystickUpButton { get; set; } = JoyButton.RightShoulder;
+    [Export] public JoyAxis CockpitControllerPedalAxis { get; set; } = JoyAxis.RightX;
+    [Export] public JoyAxis CockpitControllerSteeringAxis { get; set; } = JoyAxis.LeftX;
+    [Export] public JoyButton CockpitControllerDownButton { get; set; } = JoyButton.LeftShoulder;
+    [Export] public JoyButton CockpitControllerUpButton { get; set; } = JoyButton.RightShoulder;
     [Export] public double AxisDeadZone { get; set; } = 0.05;
 
     public MovementState State { get; private set; } = new(X: 30);
@@ -147,7 +147,7 @@ public partial class MovementExperiment : Node3D
         {
             case Key.F1: SelectSource(ControlSource.Keyboard); break;
             case Key.F2: SelectSource(ControlSource.Gamepad); break;
-            case Key.F3: SelectSource(ControlSource.Joystick); break;
+            case Key.F3: SelectSource(ControlSource.CockpitController); break;
             case Key.F4:
                 var devices = Input.GetConnectedJoypads();
                 if (devices.Count == 0) Feedback("No controller connected");
@@ -224,10 +224,10 @@ public partial class MovementExperiment : Node3D
         }
         else
         {
-            (accelerator, brake) = DrivingInput.JoystickPedals(Input.GetJoyAxis(DeviceId, JoystickPedalAxis), AxisDeadZone);
-            steering = DrivingInput.CenteredAxis(Input.GetJoyAxis(DeviceId, JoystickSteeringAxis), AxisDeadZone);
-            down = JoystickDownButton;
-            up = JoystickUpButton;
+            (accelerator, brake) = DrivingInput.CockpitControllerPedals(Input.GetJoyAxis(DeviceId, CockpitControllerPedalAxis), AxisDeadZone);
+            steering = DrivingInput.CenteredAxis(Input.GetJoyAxis(DeviceId, CockpitControllerSteeringAxis), AxisDeadZone);
+            down = CockpitControllerDownButton;
+            up = CockpitControllerUpButton;
         }
         return _input.Read(accelerator, brake, steering, Input.IsJoyButtonPressed(DeviceId, down), Input.IsJoyButtonPressed(DeviceId, up));
     }
@@ -294,16 +294,17 @@ public partial class MovementExperiment : Node3D
     private void UpdateHud(DrivingCommand command)
     {
         string gear = State.Gear switch { -1 => "R", 0 => "N", 5 => "5 (wheel mode)", _ => State.Gear.ToString() };
+        string sourceName = Source == ControlSource.CockpitController ? "Cockpit controller" : Source.ToString();
         string device = Source == ControlSource.Keyboard ? "W/S pedals, A/D steering, Q/E shifts" :
             Input.GetConnectedJoypads().Contains(DeviceId) ? $"Device {DeviceId}: {Input.GetJoyName(DeviceId)}" : $"Device {DeviceId}: unavailable";
-        string joystick = Source == ControlSource.Joystick ?
-            $"\nZ=axis {(int)JoystickPedalAxis}, X=axis {(int)JoystickSteeringAxis}" : "";
+        string cockpitController = Source == ControlSource.CockpitController ?
+            $"\nZ=axis {(int)CockpitControllerPedalAxis}, X=axis {(int)CockpitControllerSteeringAxis}" : "";
         _hud.Text = $"MOVEMENT EXPERIMENT | Preset {(_presetB ? "B" : "A")} (nominal {_tuning.Acceleration:F1} m/s²)\n" +
             $"Speed {State.Speed * 3.6:F1} km/h | Gear {gear} | Heading {State.Heading:F1}°\n" +
-            $"{Source}: {device}{joystick}\n" +
+            $"{sourceName}: {device}{cockpitController}\n" +
             $"Accelerator {command.Accelerator:F2} | Brake {command.Brake:F2} | Steering {command.Steering:F2}\n" +
             $"Lane x=30 m | Travel from marker 1: {-State.Z:F1} m | Marker 2: 200 m\n" +
-            "F1 keyboard | F2 gamepad | F3 joystick | F4 next device | P preset | R reset\n" +
+            "F1 keyboard | F2 gamepad | F3 cockpit controller | F4 next device | P preset | R reset\n" +
             (_focused ? "" : "FOCUS LOST: commands cleared\n") +
             (_feedbackSeconds > 0 ? _feedback : "Launch in 1; shift near each gear limit. Slightly early 5th still pulls. Bogged? Shift down.");
     }

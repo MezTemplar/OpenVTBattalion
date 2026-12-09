@@ -228,16 +228,16 @@ Check("Downshift recovery is bounded, does not snap, stack, or overshoot", () =>
     var crossing = MovementModel.Step(new(Speed: boundary + 0.15, Gear: 4), new(1, 0.5, 0), tuning, 0.1).State;
     Near(crossing.Speed, boundary - 0.15);
 });
-Check("Joystick dead zone, direction, and normalized endpoints", () =>
+Check("Cockpit controller dead zone, direction, and normalized endpoints", () =>
 {
     foreach (double z in new[] { -0.05, 0, 0.05 })
     {
-        var pedals = DrivingInput.JoystickPedals(z);
+        var pedals = DrivingInput.CockpitControllerPedals(z);
         Near(pedals.Accelerator, 0); Near(pedals.Brake, 0);
     }
-    Near(DrivingInput.JoystickPedals(-1).Accelerator, 1);
-    Near(DrivingInput.JoystickPedals(1).Brake, 1);
-    Near(DrivingInput.JoystickPedals(-0.525).Accelerator, 0.5);
+    Near(DrivingInput.CockpitControllerPedals(-1).Accelerator, 1);
+    Near(DrivingInput.CockpitControllerPedals(1).Brake, 1);
+    Near(DrivingInput.CockpitControllerPedals(-0.525).Accelerator, 0.5);
 });
 Check("Input loss clears commands and requires neutral before rearming", () =>
 {
@@ -248,17 +248,17 @@ Check("Input loss clears commands and requires neutral before rearming", () =>
     input.Read(0, 0, 0, false, false);
     Near(input.Read(1, 0, 0, false, true).Shift, 1);
 });
-Check("Keyboard/gamepad/joystick logical parity", () =>
+Check("Keyboard/gamepad/cockpit-controller logical parity", () =>
 {
-    var keyboard = new DrivingInput(); var gamepad = new DrivingInput(); var joystick = new DrivingInput();
+    var keyboard = new DrivingInput(); var gamepad = new DrivingInput(); var cockpitController = new DrivingInput();
     MovementState a = new(), b = new(), c = new();
     for (int i = 0; i < 600; i++)
     {
         double accelerator = i < 300 ? 1 : 0, brake = i >= 300 ? 1 : 0;
-        var pedals = DrivingInput.JoystickPedals(i < 300 ? -1 : 1);
+        var pedals = DrivingInput.CockpitControllerPedals(i < 300 ? -1 : 1);
         a = MovementModel.Step(a, keyboard.Read(accelerator, brake, 0, false, i == 0), tuning, 1.0 / 60).State;
         b = MovementModel.Step(b, gamepad.Read(accelerator, brake, 0, false, i == 0), tuning, 1.0 / 60).State;
-        c = MovementModel.Step(c, joystick.Read(pedals.Accelerator, pedals.Brake, 0, false, i == 0), tuning, 1.0 / 60).State;
+        c = MovementModel.Step(c, cockpitController.Read(pedals.Accelerator, pedals.Brake, 0, false, i == 0), tuning, 1.0 / 60).State;
         Near(a.X, b.X); Near(a.Z, b.Z); Near(a.Speed, b.Speed); Near(a.Heading, b.Heading);
         Near(a.TurnRate, b.TurnRate); Near(a.Gear, b.Gear);
         Near(a.X, c.X); Near(a.Z, c.Z); Near(a.Speed, c.Speed); Near(a.Heading, c.Heading); Near(a.Gear, c.Gear);

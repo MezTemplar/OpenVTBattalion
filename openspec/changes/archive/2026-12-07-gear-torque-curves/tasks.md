@@ -20,4 +20,4 @@
 
 - [x] 4.1 Update the setup guide and directly related project status documentation with nominal references, proposed gear behavior, launch/moving-shift procedure, and historical-versus-new playtest evidence.
 - [ ] 4.2 Have the designer compare both presets with keyboard/gamepad using the revised marker exercise and launch/bogging/recovery probes; record build, controls, actual shift speeds, acceleration/stopping observations, and handling impressions. Left unchecked at archive: Preset B keyboard and gamepad evidence is recorded and accepted. On 2026-12-07 the designer dropped further Preset A comparison and the isolated probes.
-- [x] 4.3 Record provisional acceptance or requested curve adjustments and review archive readiness without claiming joystick verification or automatically archiving either active change.
+- [x] 4.3 Record provisional acceptance or requested curve adjustments and review archive readiness without claiming cockpit-controller verification or automatically archiving either active change.

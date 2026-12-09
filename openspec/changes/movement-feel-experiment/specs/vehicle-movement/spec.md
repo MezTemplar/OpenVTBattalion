@@ -2,7 +2,7 @@
 
 ### Requirement: Device-independent driving commands
 
-The movement experiment SHALL accept logical accelerator, brake, steering, and sequential gear-selection commands independently of keyboard, gamepad, or joystick polling. Accelerator input SHALL represent driving demand, not a target speed or latched throttle setting.
+The movement experiment SHALL accept logical accelerator, brake, steering, and sequential gear-selection commands independently of keyboard, gamepad, or cockpit-controller polling. Accelerator input SHALL represent driving demand, not a target speed or latched throttle setting.
 
 #### Scenario: Equivalent input commands
 
@@ -14,9 +14,9 @@ The movement experiment SHALL accept logical accelerator, brake, steering, and s
 - **WHEN** the keyboard adapter is active
 - **THEN** W requests acceleration, S requests braking, A/D request steering, Q requests shifting down, and E requests shifting up
 
-#### Scenario: Provisional joystick driving controls
+#### Scenario: Provisional cockpit-controller driving controls
 
-- **WHEN** the joystick adapter is active with its axis ranges and button mapping verified
+- **WHEN** the cockpit-controller adapter is active with its axis ranges and button mapping verified
 - **THEN** the low end of Z requests acceleration, the high end requests braking, a centered dead zone requests neither, X requests steering, Joy5 requests shifting down, and Joy6 requests shifting up
 
 #### Scenario: Standard-gamepad driving controls

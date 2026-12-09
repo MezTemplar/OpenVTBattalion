@@ -8,7 +8,7 @@ The project's highest initial risk is that its machine feels slow rather than he
 
 - Add one placeholder VT at an 18-25 meter height scale and a repeatable start/stop/turn test area with four rectangular markers, each X=8 m, Y=8 m, Z=16 m, in a straight row at 200 m center-to-center spacing.
 - Introduce device-independent driving commands and configurable movement calculations.
-- Add keyboard, standard-gamepad, and provisional joystick mappings for accelerator, brake, steering, and sequential gear selection, plus a diagnostic speed/gear display.
+- Add keyboard, standard-gamepad, and provisional cockpit-controller mappings for accelerator, brake, steering, and sequential gear selection, plus a diagnostic speed/gear display.
 - Use Reverse-Neutral-1-2-3-4-5 gears, with 5 representing wheel mode, smooth movement without leg/wheel animation, and an approximate 100 km/h top-speed reference.
 - Mount a first-person camera on the VT's nose.
 - Compare at least two provisional handling presets through a recorded manual playtest.

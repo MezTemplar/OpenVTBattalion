@@ -47,7 +47,7 @@ public sealed class DrivingInput
         return Math.Abs(value) <= deadZone ? 0 : Math.CopySign((Math.Abs(value) - deadZone) / (1 - deadZone), value);
     }
 
-    public static (double Accelerator, double Brake) JoystickPedals(double z, double deadZone = 0.05)
+    public static (double Accelerator, double Brake) CockpitControllerPedals(double z, double deadZone = 0.05)
     {
         double demand = CenteredAxis(z, deadZone);
         return (Math.Max(0, -demand), Math.Max(0, demand));

@@ -81,7 +81,7 @@ Update the manual procedure to launch in first gear and shift while moving, rath
 ## Open Questions
 
 - Curve strengths and dead-band thresholds are approved for implementation, not yet accepted through playtesting.
-- Handling quality remains unknown until keyboard/gamepad playtests. No joystick verification or hardware deferral is implied.
+- Handling quality remains unknown until keyboard/gamepad playtests. No cockpit-controller verification or hardware deferral is implied.
 
 ## Implementation and verification evidence
 
@@ -116,7 +116,7 @@ Gear 2 matched the 3.5 s figure. Gear 1 was 0.55 s slower and gear 3 was 0.33 s 
 
 ### Gamepad Preset B session and provisional acceptance, 2026-12-07
 
-The designer then ran Preset B with a gamepad and said performance was even closer to the desired original-game pulls. They provisionally accepted Preset B. Preset A was not compared. No isolated bogging probe or joystick check was logged.
+The designer then ran Preset B with a gamepad and said performance was even closer to the desired original-game pulls. They provisionally accepted Preset B. Preset A was not compared. No isolated bogging probe or cockpit-controller check was logged.
 
 - 0 to 1 at 0.000 km/h, t=3.250 s; 1 to 2 at 10.000 km/h, t=7.017 s. Gear 1 pull: 3.767 s.
 - 2 to 3 at 20.000 km/h, t=10.683 s. Gear 2 pull: 3.666 s.
@@ -129,4 +129,4 @@ No stopping observation was supplied for this gamepad run.
 
 ### Archive readiness
 
-Preset B is provisionally accepted for keyboard and gamepad. On 2026-12-07 the designer dropped further Preset A comparison and deferred joystick verification because of technical issues, not because the device was tested. This change is archived with that task incomplete. The movement experiment remains active for its own unresolved review. No joystick, LAN, or export claim follows from this acceptance.
+Preset B is provisionally accepted for keyboard and gamepad. On 2026-12-07 the designer dropped further Preset A comparison and deferred cockpit-controller verification because of technical issues, not because the device was tested. This change is archived with that task incomplete. The movement experiment remains active for its own unresolved review. No cockpit-controller, LAN, or export claim follows from this acceptance.
