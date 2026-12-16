@@ -50,6 +50,7 @@ public partial class MovementExperiment : Node3D
     private double _brakeStartSpeed;
     private double _previousBrake;
     private bool _crossedMarkerTwo;
+    private bool _coastal;
 
     public override void _Ready()
     {
@@ -58,9 +59,12 @@ public partial class MovementExperiment : Node3D
         _ = DrivingInput.CenteredAxis(0, AxisDeadZone);
         if (!float.IsFinite(CameraFov) || CameraFov is < 40 or > 110 || !NosePosition.IsFinite())
             throw new ArgumentOutOfRangeException(nameof(CameraFov), "Camera configuration is invalid.");
-        BuildCourse();
+        _coastal = GetNodeOrNull<NiwahamaCanyon>("Coast") != null;
+        if (!_coastal) BuildCourse();
+        BuildVehicleAndHud();
         Reset();
-        GD.Print("OpenVTBattalion: movement experiment ready. 20 m VT; four 8 x 8 x 16 m markers; 200 m spacing.");
+        GD.Print(_coastal ? "OpenVTBattalion: Niwahama Canyon ready." :
+            "OpenVTBattalion: movement experiment ready. 20 m VT; four 8 x 8 x 16 m markers; 200 m spacing.");
     }
 
     private MovementTuning CreateTuning(bool presetB)
@@ -91,6 +95,10 @@ public partial class MovementExperiment : Node3D
             });
         }
         AddChild(new DirectionalLight3D { Name = "Sun", RotationDegrees = new(-55, -30, 0), LightEnergy = 1.2f });
+    }
+
+    private void BuildVehicleAndHud()
+    {
         _body = new CharacterBody3D { Name = "VT", FloorSnapLength = 0.3f };
         AddChild(_body);
         _body.AddChild(new CollisionShape3D
@@ -102,6 +110,11 @@ public partial class MovementExperiment : Node3D
         {
             Name = "NoseCamera", Position = NosePosition, Fov = CameraFov, Current = true, Near = 0.1f, Far = 2500
         };
+        if (_coastal)
+        {
+            _camera.Far = 5000;
+            _camera.RotationDegrees = new(-9, 0, 0);
+        }
         _body.AddChild(_camera);
         var layer = new CanvasLayer { Name = "Interface" };
         AddChild(layer);
@@ -187,8 +200,9 @@ public partial class MovementExperiment : Node3D
 
     public void Reset()
     {
-        State = new(X: 30);
-        _body.Position = new(30, 0, 0);
+        var spawn = _coastal ? NiwahamaCanyon.Spawn : new Vector3(30, 0, 0);
+        State = new(X: spawn.X, Z: spawn.Z);
+        _body.Position = spawn;
         _body.Rotation = Vector3.Zero;
         _body.Velocity = Vector3.Zero;
         _input.Clear();
@@ -197,7 +211,8 @@ public partial class MovementExperiment : Node3D
         _brakeStartZ = null;
         _previousBrake = 0;
         _crossedMarkerTwo = false;
-        Feedback("Reset: marker 1, lane x=30 m, Neutral; release driving controls");
+        Feedback(_coastal ? "Beach landing | Neutral | Release controls, then E for first gear" :
+            "Reset: marker 1, lane x=30 m, Neutral; release driving controls");
     }
 
     private DrivingCommand ReadCommand()
@@ -257,7 +272,7 @@ public partial class MovementExperiment : Node3D
         if (result.ShiftFeedback != null) Feedback(result.ShiftFeedback);
         _elapsed += delta;
         _feedbackSeconds = Math.Max(0, _feedbackSeconds - delta);
-        RecordMeasurements(command, previous);
+        if (!_coastal) RecordMeasurements(command, previous);
         UpdateHud(command);
     }
 
@@ -299,11 +314,13 @@ public partial class MovementExperiment : Node3D
             Input.GetConnectedJoypads().Contains(DeviceId) ? $"Device {DeviceId}: {Input.GetJoyName(DeviceId)}" : $"Device {DeviceId}: unavailable";
         string cockpitController = Source == ControlSource.CockpitController ?
             $"\nZ=axis {(int)CockpitControllerPedalAxis}, X=axis {(int)CockpitControllerSteeringAxis}" : "";
-        _hud.Text = $"MOVEMENT EXPERIMENT | Preset {(_presetB ? "B" : "A")} (nominal {_tuning.Acceleration:F1} m/s²)\n" +
+        string title = _coastal ? "NIWAHAMA CANYON" : "MOVEMENT EXPERIMENT";
+        _hud.Text = $"{title} | Preset {(_presetB ? "B" : "A")} (nominal {_tuning.Acceleration:F1} m/s²)\n" +
             $"Speed {State.Speed * 3.6:F1} km/h | Gear {gear} | Heading {State.Heading:F1}°\n" +
             $"{sourceName}: {device}{cockpitController}\n" +
             $"Accelerator {command.Accelerator:F2} | Brake {command.Brake:F2} | Steering {command.Steering:F2}\n" +
-            $"Lane x=30 m | Travel from marker 1: {-State.Z:F1} m | Marker 2: 200 m\n" +
+            (_coastal ? $"East {State.X:F0} m | North {-State.Z:F0} m | Elevation {_body.Position.Y:F0} m\n" :
+                $"Lane x=30 m | Travel from marker 1: {-State.Z:F1} m | Marker 2: 200 m\n") +
             "F1 keyboard | F2 gamepad | F3 cockpit controller | F4 next device | P preset | R reset\n" +
             (_focused ? "" : "FOCUS LOST: commands cleared\n") +
             (_feedbackSeconds > 0 ? _feedback : "Launch in 1; shift near each gear limit. Slightly early 5th still pulls. Bogged? Shift down.");

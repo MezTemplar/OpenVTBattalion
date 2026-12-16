@@ -6,7 +6,7 @@ Deliver a small, independently created vehicle simulation that makes a heavy mac
 
 The MVP is **two players on two Windows PCs completing a short driving exercise over LAN**. It is not a remake, full combat game, or Xbox-compatible client.
 
-Current implementation: the bootstrap scene plus a local movement experiment. Milestone 1 has provisional designer acceptance of Preset B on keyboard/gamepad; cockpit-controller verification is deferred, not passed. Later milestones remain future work. Use evidence-based gates rather than a fixed delivery date; this is a solo, spare-time project.
+Current implementation: the bootstrap scene, a local movement experiment and a separate [Niwahama Canyon driving level](../README.md#niwahama-canyon--local-driving-level). Milestone 1 has provisional designer acceptance of Preset B on keyboard/gamepad; cockpit-controller verification is deferred, not passed. Later milestones remain future work. Use evidence-based gates rather than a fixed delivery date; this is a solo, spare-time project.
 
 ## Definition of MVP completion
 

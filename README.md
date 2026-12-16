@@ -41,6 +41,15 @@ Focused movement checks, which do not load Godot or claim handling quality:
 dotnet run --project .\tests\simulation\MovementChecks.csproj
 ```
 
+## Niwahama Canyon — local driving level
+
+After building, open [NiwahamaCanyon.tscn](game/scenes/worlds/NiwahamaCanyon.tscn) in Godot .NET and press **F6**. The landscape generates at runtime. F5 still runs the bootstrap. This original interpretation of Okaura Niwahama Beach, Japan, is not a surveyed replica.
+
+Start facing inland on the sand. Release controls, tap **E** for first, then use **W/S** for throttle/brake, **A/D** to turn and **Q/E** to shift. **R** returns to the beach. The [experiment controls](docs/GETTING-STARTED.md#11-run-the-movement-experiment) also apply.
+
+- After 280 m, turn either way for the flat circuit, or go straight to the far side. Slow down before the junctions. The central 2.24 × 1.92 km (4.30 km²) excludes the ocean and steep rim.
+- For a manual check, complete a lap, cross the dunes to rejoin the road, and look back toward the surf. Check road visibility in haze, ground contact and reset. Buildings and combat are out of scope.
+
 ## Repository layout
 
 | Location | Purpose |
@@ -48,12 +57,16 @@ dotnet run --project .\tests\simulation\MovementChecks.csproj
 | [game/](game/) | Godot project, scenes, C# scripts, and original assets |
 | [docs/](docs/) | Setup instructions and delivery plan |
 | [openspec/](openspec/) | Requirements, proposed changes, and archived work |
-| [tests/](tests/) | Focused movement checks; integration tests remain reserved |
+| [tests/](tests/) | Focused movement and coastal scene checks |
 | [tools/](tools/) | Reserved for optional controller and interoperability utilities |
 | [scripts/](scripts/) | Developer validation scripts |
 | [.github/](.github/) | Copilot instructions and generated OpenSpec integration |
 
-`tests/simulation` runs the numeric movement checks. `tests/integration` and `tools/` remain placeholders. No hardware utility exists yet.
+`tests/simulation` runs the numeric movement checks. After building and importing, run the coastal collision and reset checks from the repository root:
+
+```powershell
+& $env:GODOT4 --headless --path .\game --script (Resolve-Path .\tests\integration\NiwahamaChecks.gd).Path
+```
 
 ## Development approach
 
