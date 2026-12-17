@@ -14,6 +14,9 @@ local-content/
 .env.*
 !.env.example
 
+# Pinned third-party addon installed by scripts/Install-Terrain3D.ps1
+game/addons/terrain_3d/
+
 # Operating-system files
 Thumbs.db
 .DS_Store

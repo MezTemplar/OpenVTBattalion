@@ -6,7 +6,9 @@ This is an independent, unofficial project. It is not affiliated with or endorse
 
 ## Current status
 
-**Local movement experiment, not a playable multiplayer game.** The bootstrap scene still launches. A separate driving scene provides a 20 m placeholder VT, four scale markers, and keyboard, standard-gamepad, and unverified cockpit-controller mappings. Gear-dependent torque curves give strong first-gear launch, sluggish second-gear launch, and no launch in gears 3-5. Preset B is tuned toward original-game shift-at-limit pulls of about 3.5, 3.5, 3.5, 4.5, and 5.1 seconds; a slightly early fifth gear still accelerates. Presets A/B use nominal propulsion references of 1.0/1.5 m/s². Full braking remains 6.0 m/s². Floor contact was incorrectly halving scene acceleration and braking; that is fixed, so earlier logs do not measure the configured rates. Preset B is provisionally accepted after keyboard and gamepad runs. Gamepad pulls were 3.77, 3.67, and 3.85 seconds, and an early fifth-gear shift still reached about 100 km/h. Final gamepad review recorded a 100 km/h stop over 64.720 m longitudinal displacement. Further Preset A comparison was dropped and cockpit-controller verification deferred, not passed. Networking is not implemented.
+**Local movement experiment, not a playable multiplayer game.** The bootstrap scene still launches. A separate driving scene provides a 20 m placeholder VT, four scale markers, and keyboard, standard-gamepad, and [calibrated cockpit controls](docs/GETTING-STARTED.md#calibrate-the-cockpit-controller). The designer verified driving controls, reset, focus recovery and reconnection on the physical Teensy cockpit on 2026-12-16. Gear-dependent torque curves give strong first-gear launch, sluggish second-gear launch, and no launch in gears 3-5. Preset B is tuned toward original-game shift-at-limit pulls of about 3.5, 3.5, 3.5, 4.5, and 5.1 seconds; a slightly early fifth gear still accelerates. Presets A/B use nominal propulsion references of 1.0/1.5 m/s². Full braking remains 6.0 m/s². Floor contact was incorrectly halving scene acceleration and braking; that is fixed, so earlier logs do not measure the configured rates. Preset B is provisionally accepted after keyboard and gamepad runs. Gamepad pulls were 3.77, 3.67, and 3.85 seconds, and an early fifth-gear shift still reached about 100 km/h. Final gamepad review recorded a 100 km/h stop over 64.720 m longitudinal displacement. Further Preset A comparison was dropped. Networking is not implemented.
+
+Both driving scenes now start with accepted **Preset B**. The stopped-only P toggle remains optional for legacy comparison; no further A comparison is required.
 
 The first MVP is a **two-player PC LAN driving sandbox**:
 
@@ -29,11 +31,20 @@ Baseline: **Godot 4.7.2 .NET**, **Godot.NET.Sdk 4.7.2**, and a **.NET SDK capabl
 From a configured PowerShell terminal at the repository root:
 
 ```powershell
+.\scripts\Install-Terrain3D.ps1
 dotnet build .\game\OpenVTBattalion.csproj
 .\scripts\Validate-Scaffold.ps1
 ```
 
 The smoke check requires `GODOT4` to point to the Godot .NET executable. It checks compilation, headless import, and the C# bootstrap—not handling quality or multiplayer.
+
+The [terrain-driving experiment](openspec/changes/archive/2026-12-16-terrain-driving-experiment/proposal.md) provides editable Terrain3D hills and a beach with upright ground following, 9.8 m/s² gravity and recoverable 45-degree uphill / 2 m water-depth boundaries. Additional uphill deceleration ramps from zero at 30 degrees to 1.5 m/s² at 45 degrees. Open `scenes/worlds/TerrainDrivingExperiment.tscn` and press F6; T switches courses while stopped. F5 still runs the bootstrap.
+
+The provisional average VT has **10.0/20 torque, 10.0 mass units and 100 km/h top speed**. Torque relative to mass affects propulsion and gear limits. In B on a 30-degree hill, first restarts and crawls at about 3.5 km/h; second bogs. The HUD shows FPS, torque, mass and top speed.
+
+Sequential shifts through Neutral are accepted at any speed. An opposing gear engages immediately and automatically slows the VT to rest at a minimum net 6 m/s². Held throttle can then drive in the new direction. Both courses synthesize an original motor rumble and faint turbine whine that rise with gear-relative speed and settle to idle in Neutral.
+
+Automated evidence: 24 numeric checks and 20 engine groups (including two repeated seam crossings). The designer reports good handling on both courses, traversable editor-sculpted hills and no more motor popping after the loop correction. **Device-specific checks remain pending.** See [terrain launch, editing and playtest instructions](docs/GETTING-STARTED.md#12-run-and-edit-the-terrain-experiment).
 
 Focused movement checks, which do not load Godot or claim handling quality:
 
