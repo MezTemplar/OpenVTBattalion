@@ -3,15 +3,24 @@ using System.Linq;
 using Godot;
 using OpenVTBattalion.Controls;
 using OpenVTBattalion.Simulation;
+using TokisanGames;
 
 namespace OpenVTBattalion.Presentation;
 
 public partial class MovementExperiment : Node3D
 {
     public enum ControlSource { Keyboard, Gamepad, CockpitController }
+    public enum CourseKind { Flat, Terrain }
+
+    [Export] public CourseKind Course { get; set; }
+    [Export] public double ClimbLimit { get; set; } = 45;
+    [Export] public double WaterDepthLimit { get; set; } = 2;
+    [Export] public double WaterElevation { get; set; }
 
     [Export] public Vector3 NosePosition { get; set; } = new(0, 18, -3.1f);
     [Export(PropertyHint.Range, "40,110")] public float CameraFov { get; set; } = 75;
+    [Export(PropertyHint.Range, "0.1,20,0.1")] public double TorqueRating { get; set; } = 10;
+    [Export] public double Mass { get; set; } = 10;
     [Export] public double PresetAAcceleration { get; set; } = 1;
     [Export] public double PresetBAcceleration { get; set; } = 1.5;
     [Export] public double Braking { get; set; } = 6;
@@ -28,40 +37,49 @@ public partial class MovementExperiment : Node3D
     [Export] public double FifthKmh { get; set; } = 100;
     [Export] public ControlSource Source { get; set; } = ControlSource.Keyboard;
     [Export] public int DeviceId { get; set; }
-    [Export] public JoyAxis CockpitControllerPedalAxis { get; set; } = JoyAxis.RightX;
-    [Export] public JoyAxis CockpitControllerSteeringAxis { get; set; } = JoyAxis.LeftX;
-    [Export] public JoyButton CockpitControllerDownButton { get; set; } = JoyButton.LeftShoulder;
-    [Export] public JoyButton CockpitControllerUpButton { get; set; } = JoyButton.RightShoulder;
     [Export] public double AxisDeadZone { get; set; } = 0.05;
+
+    private readonly CockpitController _cockpit = new();
 
     public MovementState State { get; private set; } = new(X: 30);
     private MovementTuning _tuning = new();
     private readonly DrivingInput _input = new();
     private CharacterBody3D _body = null!;
     private Camera3D _camera = null!;
+    private AudioStreamPlayer _motor = null!;
     private Label _hud = null!;
     private string _feedback = "Provisional tuning - human comparison pending";
     private double _feedbackSeconds = 4;
     private bool _focused = true;
-    private bool _presetB;
+    private bool _presetB = true;
     private double _elapsed;
     private double? _accelerationStart;
     private double? _brakeStartZ;
     private double _brakeStartSpeed;
     private double _previousBrake;
     private bool _crossedMarkerTwo;
-    private bool _coastal;
+    private Terrain3D? _terrain;
+    private TerrainContact? _contact;
+    public TerrainSupport Support { get; private set; }
+    public string BoundaryFeedback { get; private set; } = "";
+    public Vector3 BodyPosition => _body.Position;
+    public bool Grounded => _body.IsOnFloor();
+    private double _groundPath;
 
     public override void _Ready()
     {
-        _tuning = CreateTuning(false);
-        CreateTuning(true).Validate();
+        _tuning = CreateTuning(_presetB);
+        CreateTuning(!_presetB).Validate();
         _ = DrivingInput.CenteredAxis(0, AxisDeadZone);
         if (!float.IsFinite(CameraFov) || CameraFov is < 40 or > 110 || !NosePosition.IsFinite())
             throw new ArgumentOutOfRangeException(nameof(CameraFov), "Camera configuration is invalid.");
-        _coastal = GetNodeOrNull<NiwahamaCanyon>("Coast") != null;
-        if (!_coastal) BuildCourse();
-        BuildVehicleAndHud();
+        if (!double.IsFinite(ClimbLimit) || ClimbLimit is <= 0 or >= 89 ||
+            !double.IsFinite(WaterDepthLimit) || WaterDepthLimit < 0 || !double.IsFinite(WaterElevation))
+            throw new ArgumentOutOfRangeException(nameof(ClimbLimit), "Terrain settings must be finite and valid.");
+        BuildCourse();
+        _motor = MotorSound.CreatePlayer();
+        AddChild(_motor);
+        Input.JoyConnectionChanged += _cockpit.Disconnect;
         Reset();
         GD.Print(_coastal ? "OpenVTBattalion: Niwahama Canyon ready." :
             "OpenVTBattalion: movement experiment ready. 20 m VT; four 8 x 8 x 16 m markers; 200 m spacing.");
@@ -71,6 +89,7 @@ public partial class MovementExperiment : Node3D
     {
         var tuning = new MovementTuning
         {
+            TorqueRating = TorqueRating, Mass = Mass,
             Acceleration = presetB ? PresetBAcceleration : PresetAAcceleration,
             Braking = Braking, Resistance = Resistance, DownshiftSlowing = DownshiftSlowing,
             RestTurnRate = RestTurnRate, FastTurnRate = FastTurnRate, TurnResponse = TurnResponse,
@@ -83,10 +102,35 @@ public partial class MovementExperiment : Node3D
 
     private void BuildCourse()
     {
-        AddBox(this, "Ground", new(1400, 2, 2000), new(0, -1, -300), new(0.15f, 0.2f, 0.17f), true);
+        if (Course == CourseKind.Flat)
+            AddBox(this, "Ground", new(1400, 2, 2000), new(0, -1, -300), new(0.15f, 0.2f, 0.17f), true);
+        else
+        {
+            _terrain = Terrain3D.Bind(GetNode<Node3D>("Terrain"));
+            _terrain.ShowColormap = true;
+            if (_terrain.Version != "1.1.0" || _terrain.Data.GetRegionCount() == 0)
+                throw new InvalidOperationException("Pinned Terrain3D and stored course regions are required.");
+            _contact = new TerrainContact(_terrain, ClimbLimit, WaterDepthLimit, WaterElevation);
+            for (int i = 0; i < 6; i++)
+                AddChild(new Label3D
+                {
+                    Text = $"{new[] { 2, 5, 10, 29, 30, 31 }[i]} degree hill\nEnter uphill along -Z at x=180",
+                    Position = new(180, 12, -80 - 200 * i), FontSize = 80, PixelSize = 0.03f,
+                    Billboard = BaseMaterial3D.BillboardModeEnum.Enabled
+                });
+            AddChild(new Label3D { Text = "Beach: follow x=30 toward -Z\nWater at y=0; maximum depth 2 m",
+                Position = new(30, 12, -1350), FontSize = 90, PixelSize = 0.03f,
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled });
+            AddChild(new MeshInstance3D
+            {
+                Name = "Water", Position = new(128, (float)WaterElevation, -1800),
+                Mesh = new PlaneMesh { Size = new(760, 490) },
+                MaterialOverride = new StandardMaterial3D { AlbedoColor = new(0.08f, 0.3f, 0.48f), Roughness = 0.35f }
+            });
+        }
         for (int i = 0; i < 4; i++)
         {
-            var marker = AddBox(this, $"Marker{i + 1}", new(8, 8, 16), new(0, 4, -200 * i),
+            var marker = AddBox(this, $"Marker{i + 1}", new(8, 8, 16), new(0, Course == CourseKind.Flat ? 4 : 10, -200 * i),
                 new(0.8f, 0.48f + i * 0.08f, 0.15f), true);
             marker.AddChild(new Label3D
             {
@@ -116,6 +160,13 @@ public partial class MovementExperiment : Node3D
             _camera.RotationDegrees = new(-9, 0, 0);
         }
         _body.AddChild(_camera);
+        if (_terrain is not null)
+        {
+            _terrain.SetCamera(_camera);
+            _terrain.CollisionTarget = _body;
+            _terrain.CollisionMode = Terrain3DCollision.CollisionMode.DynamicGame;
+            _body.FloorMaxAngle = Mathf.DegToRad(89);
+        }
         var layer = new CanvasLayer { Name = "Interface" };
         AddChild(layer);
         var panel = new PanelContainer { Name = "Panel", Position = new(12, 12), MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -141,11 +192,14 @@ public partial class MovementExperiment : Node3D
         return box;
     }
 
+    public override void _ExitTree() => Input.JoyConnectionChanged -= _cockpit.Disconnect;
+
     public override void _Notification(int what)
     {
         if (what == NotificationApplicationFocusOut)
         {
             _focused = false;
+            _cockpit.Clear();
             _input.Clear();
         }
         else if (what == NotificationApplicationFocusIn)
@@ -161,6 +215,17 @@ public partial class MovementExperiment : Node3D
             case Key.F1: SelectSource(ControlSource.Keyboard); break;
             case Key.F2: SelectSource(ControlSource.Gamepad); break;
             case Key.F3: SelectSource(ControlSource.CockpitController); break;
+            case Key.C when Source == ControlSource.CockpitController:
+                if (Math.Abs(State.Speed) > _tuning.StoppedThreshold) Feedback("Stop before calibrating");
+                else _cockpit.Recalibrate();
+                break;
+            case Key.Enter or Key.KpEnter when Source == ControlSource.CockpitController && _focused:
+                _cockpit.Capture();
+                break;
+            case Key.F4 when Source == ControlSource.CockpitController:
+                if (Math.Abs(State.Speed) > _tuning.StoppedThreshold) Feedback("Stop before changing device");
+                else _cockpit.Select(cycle: true);
+                break;
             case Key.F4:
                 var devices = Input.GetConnectedJoypads();
                 if (devices.Count == 0) Feedback("No controller connected");
@@ -173,6 +238,15 @@ public partial class MovementExperiment : Node3D
                 }
                 break;
             case Key.R: Reset(); break;
+            case Key.T:
+                if (Math.Abs(State.Speed) > _tuning.StoppedThreshold) Feedback("Stop before changing course");
+                else
+                {
+                    var error = GetTree().ChangeSceneToFile(Course == CourseKind.Flat ?
+                        "res://scenes/worlds/TerrainDrivingExperiment.tscn" : "res://scenes/worlds/MovementExperiment.tscn");
+                    if (error != Error.Ok) GD.PushError($"Course selection failed: {error}");
+                }
+                break;
             case Key.P:
                 if (Math.Abs(State.Speed) > _tuning.StoppedThreshold) Feedback("Stop before switching preset");
                 else
@@ -194,15 +268,32 @@ public partial class MovementExperiment : Node3D
             return;
         }
         Source = source;
+        _cockpit.Clear();
         _input.Clear();
         Feedback($"{source} selected; release driving controls to arm");
     }
 
     public void Reset()
     {
-        var spawn = _coastal ? NiwahamaCanyon.Spawn : new Vector3(30, 0, 0);
-        State = new(X: spawn.X, Z: spawn.Z);
-        _body.Position = spawn;
+        _cockpit.Clear();
+        float height = 0;
+        if (_contact is not null)
+        {
+            if (!_contact.Sample(new(30, 0, 0), 0, out var support, out var reason) || support.Depth > 0 || support.Slope > 0.1)
+            {
+                BoundaryFeedback = $"Reset unavailable: dry flat spawn required. {reason} Restore terrain near (30,0).";
+                GD.PushError(BoundaryFeedback);
+                _body.Velocity = Vector3.Zero;
+                State = State with { Speed = 0 };
+                _input.Clear();
+                SetPhysicsProcess(false);
+                return;
+            }
+            Support = support;
+            height = (float)support.Height + 0.02f;
+        }
+        State = new(X: 30);
+        _body.Position = new(30, height, 0);
         _body.Rotation = Vector3.Zero;
         _body.Velocity = Vector3.Zero;
         _input.Clear();
@@ -211,12 +302,16 @@ public partial class MovementExperiment : Node3D
         _brakeStartZ = null;
         _previousBrake = 0;
         _crossedMarkerTwo = false;
-        Feedback(_coastal ? "Beach landing | Neutral | Release controls, then E for first gear" :
-            "Reset: marker 1, lane x=30 m, Neutral; release driving controls");
+        _groundPath = 0;
+        BoundaryFeedback = "";
+        SetPhysicsProcess(true);
+        Feedback("Reset: marker 1, lane x=30 m, Neutral; release driving controls");
     }
 
     private DrivingCommand ReadCommand()
     {
+        if (Source == ControlSource.CockpitController)
+            return _focused ? _cockpit.Read(AxisDeadZone) : default;
         bool available = _focused && (Source == ControlSource.Keyboard || Input.GetConnectedJoypads().Contains(DeviceId));
         if (!available)
             return _input.Read(0, 0, 0, false, false, false);
@@ -224,56 +319,134 @@ public partial class MovementExperiment : Node3D
             return _input.Read(Input.IsPhysicalKeyPressed(Key.W) ? 1 : 0, Input.IsPhysicalKeyPressed(Key.S) ? 1 : 0,
                 (Input.IsPhysicalKeyPressed(Key.D) ? 1 : 0) - (Input.IsPhysicalKeyPressed(Key.A) ? 1 : 0),
                 Input.IsPhysicalKeyPressed(Key.Q), Input.IsPhysicalKeyPressed(Key.E));
-        double steering;
-        double accelerator;
-        double brake;
-        JoyButton down;
-        JoyButton up;
-        if (Source == ControlSource.Gamepad)
-        {
-            accelerator = Math.Clamp(Input.GetJoyAxis(DeviceId, JoyAxis.TriggerRight), 0, 1);
-            brake = Math.Clamp(Input.GetJoyAxis(DeviceId, JoyAxis.TriggerLeft), 0, 1);
-            steering = DrivingInput.CenteredAxis(Input.GetJoyAxis(DeviceId, JoyAxis.LeftX), AxisDeadZone);
-            down = JoyButton.LeftShoulder;
-            up = JoyButton.RightShoulder;
-        }
-        else
-        {
-            (accelerator, brake) = DrivingInput.CockpitControllerPedals(Input.GetJoyAxis(DeviceId, CockpitControllerPedalAxis), AxisDeadZone);
-            steering = DrivingInput.CenteredAxis(Input.GetJoyAxis(DeviceId, CockpitControllerSteeringAxis), AxisDeadZone);
-            down = CockpitControllerDownButton;
-            up = CockpitControllerUpButton;
-        }
-        return _input.Read(accelerator, brake, steering, Input.IsJoyButtonPressed(DeviceId, down), Input.IsJoyButtonPressed(DeviceId, up));
+        return _input.Read(Math.Clamp(Input.GetJoyAxis(DeviceId, JoyAxis.TriggerRight), 0, 1),
+            Math.Clamp(Input.GetJoyAxis(DeviceId, JoyAxis.TriggerLeft), 0, 1),
+            DrivingInput.CenteredAxis(Input.GetJoyAxis(DeviceId, JoyAxis.LeftX), AxisDeadZone),
+            Input.IsJoyButtonPressed(DeviceId, JoyButton.LeftShoulder), Input.IsJoyButtonPressed(DeviceId, JoyButton.RightShoulder));
     }
+
+    public override void _Process(double delta) => MotorSound.Update(_motor, State, _tuning, delta);
 
     public override void _PhysicsProcess(double delta)
     {
-        var command = ReadCommand();
-        var previous = State;
-        var result = MovementModel.Step(previous, command, _tuning, delta);
-        var next = result.State;
-        _body.RotationDegrees = new(0, -(float)next.Heading, 0);
-        float vertical = _body.IsOnFloor() ? 0 : _body.Velocity.Y - 9.8f * (float)delta;
-        _body.Velocity = new((float)((next.X - previous.X) / delta), vertical, (float)((next.Z - previous.Z) / delta));
-        _body.MoveAndSlide();
-        // Floor contact is expected. Replacing speed with post-slide velocity there used the
-        // tick's average travel and halved acceleration and braking. Only a blocking obstacle does that.
-        double speed = next.Speed;
-        for (int i = 0; i < _body.GetSlideCollisionCount(); i++)
+        AdvancePhysics(delta, ReadCommand());
+    }
+
+    public void AdvancePhysics(double delta, DrivingCommand command)
+    {
+        var previous = State with { X = _body.Position.X, Z = _body.Position.Z };
+        GroundGrade? grade = null;
+        Span<double> heights = _contact is null ? default : stackalloc double[TerrainContact.ProbeCount];
+        if (_contact is not null)
         {
-            if (Math.Abs(_body.GetSlideCollision(i).GetNormal().Y) < 0.7f)
+            if (!_contact.Sample(_body.Position, State.Heading, out var support, out var reason, heights))
             {
-                speed = _body.Velocity.Dot(-_body.Transform.Basis.Z);
-                break;
+                if (BoundaryFeedback != reason) GD.Print($"Terrain support: {reason}; position={_body.Position}");
+                BoundaryFeedback = reason;
+                State = State with { Speed = 0 };
+                _body.Velocity = Vector3.Zero;
+                UpdateHud(command);
+                return;
             }
+            Support = support;
+            grade = new GroundGrade(support.Grade);
         }
-        State = next with { X = _body.Position.X, Z = _body.Position.Z, Speed = speed };
+        var result = MovementModel.Step(previous, command, _tuning, delta, grade);
+        var next = result.State;
+        if (_contact is not null)
+        {
+            MoveOnTerrain(previous, next, delta, heights);
+            double horizontal = new Vector2((float)(State.X - previous.X), (float)(State.Z - previous.Z)).Length();
+            _groundPath += horizontal / Math.Cos((grade?.Degrees ?? 0) * Math.PI / 180);
+        }
+        else
+        {
+            _body.RotationDegrees = new(0, -(float)next.Heading, 0);
+            float vertical = _body.IsOnFloor() ? 0 : _body.Velocity.Y - 9.8f * (float)delta;
+            _body.Velocity = new((float)((next.X - previous.X) / delta), vertical, (float)((next.Z - previous.Z) / delta));
+            _body.MoveAndSlide();
+            // Floor contact is expected. Replacing speed with post-slide velocity there used the
+            // tick's average travel and halved acceleration and braking. Only a blocking obstacle does that.
+            double speed = next.Speed;
+            for (int i = 0; i < _body.GetSlideCollisionCount(); i++)
+            {
+                if (Math.Abs(_body.GetSlideCollision(i).GetNormal().Y) < 0.7f)
+                {
+                    speed = _body.Velocity.Dot(-_body.Transform.Basis.Z);
+                    break;
+                }
+            }
+            State = next with { X = _body.Position.X, Z = _body.Position.Z, Speed = speed };
+        }
         if (result.ShiftFeedback != null) Feedback(result.ShiftFeedback);
         _elapsed += delta;
         _feedbackSeconds = Math.Max(0, _feedbackSeconds - delta);
         if (!_coastal) RecordMeasurements(command, previous);
         UpdateHud(command);
+    }
+
+    private void MoveOnTerrain(MovementState previous, MovementState next, double delta, Span<double> heights)
+    {
+        bool wasObstacleContact = BoundaryFeedback.StartsWith("Obstacle contact");
+        var target = new Vector3((float)next.X, _body.Position.Y, (float)next.Z);
+        var yawSupport = Support;
+        var support = Support;
+        if (!_contact!.SweepFromSample(_body.Position, target, previous.Heading, next.Heading, heights, ref support, out var reason) ||
+            (next.Heading != previous.Heading && target != _body.Position && !_contact.Sample(_body.Position, next.Heading, out yawSupport, out reason)))
+        {
+            if (BoundaryFeedback != reason) GD.Print($"Terrain boundary: {reason}; x={previous.X:F2}, z={previous.Z:F2}");
+            BoundaryFeedback = reason;
+            State = next with { X = previous.X, Z = previous.Z, Heading = previous.Heading, TurnRate = 0, Speed = 0 };
+            _body.Velocity = Vector3.Zero;
+            return;
+        }
+        BoundaryFeedback = "";
+        // Upright feet use the highest footprint support. Lift and horizontal travel are
+        // separate collision sweeps, never a height teleport through obstacles.
+        float lift = Math.Max(0, (float)Math.Max(Math.Max(Support.Height, yawSupport.Height), support.Height) + 0.02f - _body.Position.Y);
+        float liftedHeight = _body.Position.Y + lift;
+        KinematicCollision3D? liftCollision = null;
+        for (int attempt = 0; attempt < _body.MaxSlides && liftedHeight - _body.Position.Y > _body.SafeMargin; attempt++)
+        {
+            // A separating floor contact can consume the first sweep in shallow
+            // overlap. Retry its remainder after recovery, without bypassing collision.
+            var contact = _body.MoveAndCollide(Vector3.Up * (liftedHeight - _body.Position.Y));
+            if (contact is null) break;
+            if (contact.GetNormal().Y <= 0) { liftCollision = contact; break; }
+        }
+        bool liftBlocked = liftCollision is not null || _body.Position.Y < liftedHeight - _body.SafeMargin;
+        var proposedRotation = new Vector3(0, -(float)next.Heading, 0);
+        var shape = (BoxShape3D)_body.GetNode<CollisionShape3D>("HullCollision").Shape;
+        var query = new PhysicsShapeQueryParameters3D
+        {
+            Shape = shape, Transform = new Transform3D(Basis.FromEuler(proposedRotation * Mathf.Pi / 180),
+                _body.Position + Vector3.Up * 10), Exclude = new Godot.Collections.Array<Rid> { _body.GetRid() }, Margin = 0.001f
+        };
+        bool rotationBlocked = GetWorld3D().DirectSpaceState.IntersectShape(query, 1).Count != 0;
+        if (!rotationBlocked) _body.RotationDegrees = proposedRotation;
+        var travel = target - _body.Position;
+        travel.Y = 0;
+        var collision = !liftBlocked && !rotationBlocked ? _body.MoveAndCollide(travel) : null;
+        _body.Velocity = Vector3.Down * (float)Math.Max(9.8 * delta, (_body.Position.Y - support.Height + 0.05) / delta);
+        _body.MoveAndSlide();
+        bool blocked = liftBlocked || collision is not null || rotationBlocked;
+        State = next with { X = _body.Position.X, Z = _body.Position.Z,
+            Heading = rotationBlocked ? previous.Heading : next.Heading, Speed = blocked ? 0 : next.Speed };
+        if (blocked)
+        {
+            if (!wasObstacleContact)
+                GD.Print($"Terrain obstacle contact: position={_body.Position}; heading={previous.Heading:F2}; lift={lift}; liftBlocked={liftBlocked}; liftNormal={liftCollision?.GetNormal()}; travelNormal={collision?.GetNormal()}; rotationBlocked={rotationBlocked}");
+            BoundaryFeedback = "Obstacle contact; steer or reverse away";
+        }
+        if (State.X == target.X && State.Z == target.Z && State.Heading == next.Heading) Support = support;
+        else if (_contact.Sample(_body.Position, State.Heading, out var actual, out var supportReason)) Support = actual;
+        else
+        {
+            BoundaryFeedback = supportReason;
+            GD.PushError($"Terrain support lost after collision movement: {supportReason}; position={_body.Position}");
+            State = State with { Speed = 0 };
+            _body.Velocity = Vector3.Zero;
+        }
     }
 
     private void RecordMeasurements(DrivingCommand command, MovementState previous)
@@ -282,9 +455,10 @@ public partial class MovementExperiment : Node3D
             GD.Print($"Movement observation: preset={(_presetB ? "B" : "A")}, source={Source}, shift={previous.Gear}->{State.Gear}, shift-speed={previous.Speed * 3.6:F3} km/h, t={_elapsed:F3} s");
         if (_accelerationStart == null && command.Accelerator > 0 && command.Brake == 0 && State.Gear > 0)
             _accelerationStart = _elapsed;
-        if (_accelerationStart != null && previous.Speed < ThirdKmh / 3.6 && State.Speed >= ThirdKmh / 3.6)
+        double thirdLimit = _tuning.SpeedLimit(3);
+        if (_accelerationStart != null && previous.Speed < thirdLimit && State.Speed >= thirdLimit)
         {
-            GD.Print($"Movement observation: preset={(_presetB ? "B" : "A")}, source={Source}, target={ThirdKmh:F1} km/h, acceleration elapsed={_elapsed - _accelerationStart:F3} s");
+            GD.Print($"Movement observation: preset={(_presetB ? "B" : "A")}, source={Source}, target={thirdLimit * 3.6:F1} km/h, acceleration elapsed={_elapsed - _accelerationStart:F3} s");
             _accelerationStart = null;
         }
         if (!_crossedMarkerTwo && previous.Z > -200 && State.Z <= -200)
@@ -309,19 +483,22 @@ public partial class MovementExperiment : Node3D
     private void UpdateHud(DrivingCommand command)
     {
         string gear = State.Gear switch { -1 => "R", 0 => "N", 5 => "5 (wheel mode)", _ => State.Gear.ToString() };
+        if (State.ChangingDirection) gear += State.Speed == 0 ? " (apply throttle)" : " (slowing to reverse direction)";
         string sourceName = Source == ControlSource.CockpitController ? "Cockpit controller" : Source.ToString();
         string device = Source == ControlSource.Keyboard ? "W/S pedals, A/D steering, Q/E shifts" :
+            Source == ControlSource.CockpitController ? _cockpit.Status() :
             Input.GetConnectedJoypads().Contains(DeviceId) ? $"Device {DeviceId}: {Input.GetJoyName(DeviceId)}" : $"Device {DeviceId}: unavailable";
-        string cockpitController = Source == ControlSource.CockpitController ?
-            $"\nZ=axis {(int)CockpitControllerPedalAxis}, X=axis {(int)CockpitControllerSteeringAxis}" : "";
-        string title = _coastal ? "NIWAHAMA CANYON" : "MOVEMENT EXPERIMENT";
-        _hud.Text = $"{title} | Preset {(_presetB ? "B" : "A")} (nominal {_tuning.Acceleration:F1} m/s²)\n" +
+        _hud.Text = $"MOVEMENT EXPERIMENT | Preset {(_presetB ? "B" : "A")} (nominal {_tuning.Acceleration:F1} m/s²)\n" +
+            $"Torque {_tuning.TorqueRating:F1}/20 | Mass {_tuning.Mass:F1} | Top {_tuning.SpeedLimit(5) * 3.6:F1} km/h\n" +
             $"Speed {State.Speed * 3.6:F1} km/h | Gear {gear} | Heading {State.Heading:F1}°\n" +
-            $"{sourceName}: {device}{cockpitController}\n" +
+            $"{sourceName}: {device}\n" +
             $"Accelerator {command.Accelerator:F2} | Brake {command.Brake:F2} | Steering {command.Steering:F2}\n" +
-            (_coastal ? $"East {State.X:F0} m | North {-State.Z:F0} m | Elevation {_body.Position.Y:F0} m\n" :
-                $"Lane x=30 m | Travel from marker 1: {-State.Z:F1} m | Marker 2: 200 m\n") +
-            "F1 keyboard | F2 gamepad | F3 cockpit controller | F4 next device | P preset | R reset\n" +
+            $"Lane x=30 m | Travel from marker 1: {-State.Z:F1} m | Marker 2: 200 m\n" +
+            "F1 keyboard | F2 gamepad | F3 cockpit controller | F4 next device | P preset | R reset | T course\n" +
+            $"Course {Course} | {Engine.GetFramesPerSecond():F0} FPS" + (_contact is null ? "\n" :
+                $" | Height {Support.Height:F2} m | Grade {Support.Grade:F2} deg | Slope {Support.Slope:F2} deg\n" +
+                $"Depth {Support.Depth:F2}/{WaterDepthLimit:F1} m | Climb limit {ClimbLimit:F1} deg | Contact {Grounded}\n" +
+                $"Ground-path travel {_groundPath:F2} m (not longitudinal stopping distance)\n{BoundaryFeedback}\n") +
             (_focused ? "" : "FOCUS LOST: commands cleared\n") +
             (_feedbackSeconds > 0 ? _feedback : "Launch in 1; shift near each gear limit. Slightly early 5th still pulls. Bogged? Shift down.");
     }
