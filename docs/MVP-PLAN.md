@@ -6,7 +6,7 @@ Deliver a small, independently created vehicle simulation that makes a heavy mac
 
 The MVP is **two players on two Windows PCs completing a short driving exercise over LAN**. It is not a remake, full combat game, or Xbox-compatible client.
 
-Current implementation: the bootstrap scene plus a local movement experiment. Milestone 1 has provisional designer acceptance of Preset B on keyboard/gamepad; cockpit-controller verification is deferred, not passed. Later milestones remain future work. Use evidence-based gates rather than a fixed delivery date; this is a solo, spare-time project.
+Current implementation: the bootstrap scene plus a local movement experiment. Milestone 1 has provisional designer acceptance of Preset B on keyboard/gamepad. The physical cockpit driving checks in milestone 2 have passed; later milestones remain future work. Use evidence-based gates rather than a fixed delivery date; this is a solo, spare-time project.
 
 ## Definition of MVP completion
 
@@ -29,6 +29,8 @@ One configurable vehicle, one simple original map, a follow camera or provisiona
 ### Deferred
 
 Weapons and combat systems, advanced cockpit procedures, progression, matchmaking, public servers, NAT traversal, voice chat, production models, complex terrain, VR, cross-platform certification, independent LEDs, asset importing, and original Xbox LAN interoperability.
+
+The accepted [terrain-driving experiment](../openspec/changes/archive/2026-12-16-terrain-driving-experiment/proposal.md) is a bounded exception before LAN: a selectable editable original hills/beach course, upright contact, grade forces and recoverable climb/water limits are implemented. The revised climb limit is 45 degrees inclusive, with extra uphill deceleration ramping from zero at 30 degrees to 1.5 m/s² at 45 degrees. Gravity remains 9.8 m/s² by designer decision. Numeric, contact and boundary checks passed. On 2026-12-16 the designer accepted revised hill handling and keyboard/gamepad testing, reporting approximately 230 FPS on both courses. Simplifying the HUD remains a follow-up. The flat reference and bootstrap are retained. This does not add production terrain, tilt/balance, combat, water physics or networking.
 
 Full hardware utilization remains a long-term aim. The MVP must diagnose adapter inputs and map every driving-essential control; it need not assign a gameplay system to every physical button.
 
@@ -53,7 +55,7 @@ Full hardware utilization remains a long-term aim. The MVP must diagnose adapter
 
 - Start with a simple velocity/heading model and Godot collision integration; do not start with complex rigid-body suspension.
 - Expose acceleration, braking, maximum speed, turn response, and gear tuning for experimentation.
-- Use nominal A/B propulsion references with provisional gear-specific speed-ratio curves: strong first-gear launch, sluggish second, no launch in gears 3-5, and early-shift bogging. Launch in first and shift while moving; this is not a full engine/RPM simulation.
+- Use accepted default B's nominal 1.5 m/s² propulsion reference with provisional gear-specific speed-ratio curves: strong first-gear launch, sluggish second, no launch in gears 3-5, and early-shift bogging. A remains an optional legacy comparison, not an acceptance requirement. Launch in first and shift while moving; this is not a full engine/RPM simulation.
 - Advance movement in `_PhysicsProcess`; keep testable calculations separate from scene manipulation.
 - Use keyboard/mouse first to establish a baseline, then compare a standard gamepad. Add a specialist adapter after verifying what it actually exposes.
 - Add an instrumented HUD and an open test area with stopping and turning markers.
@@ -63,6 +65,8 @@ Full hardware utilization remains a long-term aim. The MVP must diagnose adapter
 **Gate:** on 2026-12-07 the designer preferred Preset B using keyboard/gamepad, then reported better braking after full deceleration increased to 6.0 m/s². Those scene measurements were taken while floor contact halved simulated acceleration and braking, so they are not direct readings of the configured rates. The first torque-curve keyboard session found upper gears too punitive when shifted slightly early and supplied original-game pull times of 3.5/3.5/3.5/4.5/5 seconds. Curves were retuned toward those Preset B times and floor contact no longer replaces speed. Preset B is provisionally accepted from keyboard and gamepad runs recorded in the archived torque-curve design. Final movement review was approved and supplied a gamepad stop from 100 km/h over 64.720 m longitudinal displacement, with downshifts at rest. Further Preset A comparison was dropped and cockpit-controller verification deferred because of technical issues. Both changes are archived and their requirements synchronized. Do not equate numeric checks with handling or cockpit-controller approval.
 
 ### 2. Prove input parity and hardware feasibility
+
+In progress: both courses support [guided CockpitLEDFade calibration](GETTING-STARTED.md#calibrate-the-cockpit-controller), independent pedals and direct gear selection. Godot detected the raw Teensy and first gear. On 2026-12-16 the designer confirmed physical steering, both pedals, all seven gear positions, reset, focus recovery and unplug/reconnect. Held throttle did not resume on focus return until released and pressed again.
 
 **Suggested change:** `shared-input-and-controller-diagnostics`.
 
@@ -165,4 +169,8 @@ Investigate protocol compatibility and asset formats independently of PC LAN net
 
 The initial scaffold passed a C# build, headless Godot import, and C# bootstrap smoke check on Windows with Godot 4.7.2 .NET. Both SDK 10.0.403 and SDK 8.0.427 were checked; SDK 10 can build the unchanged net8.0 target. OpenSpec validation is required separately for requirement changes.
 
-The retuned torque curves passed 16 focused numeric movement checks, including Preset B shift-at-limit times, slightly early fifth-gear acceleration, launch/bogging, and nontrivial 30/60/120 Hz trajectories. These do not establish handling quality. Later keyboard/gamepad playtests provisionally accepted Preset B, and final review supplied high-speed gamepad braking evidence. Further Preset A comparison was dropped; cockpit-controller hardware, independent LEDs, multiplayer, exported builds, and Xbox interoperability remain unverified. Keep future validation reports equally explicit.
+The retuned torque curves passed 16 focused numeric movement checks, including Preset B shift-at-limit times, slightly early fifth-gear acceleration, launch/bogging, and nontrivial 30/60/120 Hz trajectories. These do not establish handling quality. Later keyboard/gamepad playtests provisionally accepted Preset B, and final review supplied high-speed gamepad braking evidence. Further Preset A comparison was dropped. Physical cockpit driving was later verified as recorded in milestone 2; independent LEDs, multiplayer, exported builds, and Xbox interoperability remain unverified. Keep future validation reports equally explicit.
+
+The terrain change passes 24 numeric groups and 20 engine groups (two repeated seam groups), including synthesized motor playback and gear response, moving direction shifts, interpolated footprint support, 44.9/45/45.1-degree boundaries, inclusive 2 m depth, invalid support, saved edit reload, resets and 100 km/h seam/obstacle/deep-water checks. Motor audio is synthesized locally from original oscillators. The designer confirmed the popping sound was gone after the loop correction. Regressions cover angled 29-degree recovery, angled 2-degree Reverse/steering and ceiling obstruction. Earlier keyboard/gamepad B hill/yaw retests used the original 30-degree limit. Original generation into a fresh directory saved 27 regions. Build/import/bootstrap smoke passed with 85 upstream nullable warnings and zero errors.
+
+On 2026-12-16 the average VT reference was set to 10.0/20 torque, mass 10.0 and 100 km/h. The stored 30-degree hill now passes a first-gear restart, second-gear stall and downshift recovery. Removing repeated terrain sampling reduced standalone fixed-step idle cost from 25.99 to 5.61 ms/frame locally. This is not an F6 driving result. The designer reports good handling on both courses. The remaining playtest matrix and actual editor FPS are pending; do not archive yet.

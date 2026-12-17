@@ -25,6 +25,10 @@ window/size/window_height_override=720
 
 project/assembly_name="OpenVTBattalion"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/terrain_3d/plugin.cfg")
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
